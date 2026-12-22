@@ -6,9 +6,9 @@ then asks a vision model, one card at a time and in four orientations, whether a
 writing in the card. A window counts as called only when the same pack calls every known line and stays quiet on
 every control. The bars are fixed before the votes.
 
-It is the last step after a window ranker, before a person looks. A ranker such as
-[ScrollRank](https://github.com/FrankTheRope/scrollrank) puts thousands of windows in order. blindline checks the
-top ones and states how far to trust that check on the day.
+It is the last step before a person looks. `blindline scan` starts from a whole map: a ranker such as
+[ScrollRank](https://github.com/FrankTheRope/scrollrank) puts the windows of both faces in order, blindline checks the top
+ones, and one page shows the result and how far to trust that check on the day.
 
 ![PHerc1447 w058: the judge calls the known line and stays quiet on its other face, its shuffles and a no-label window](docs/img/validation_058.png)
 
@@ -32,7 +32,25 @@ blindline score demo/pack --key demo/key/key.json --journal demo/votes.jsonl --k
 The toy judge is a row detector, not a model. It only lets the pipeline run end to end. The `command` backend runs
 each call in an empty temporary folder, so give the script by its absolute path (`$PWD/...`).
 
-## Use it on real maps
+## Scan a whole map
+
+```sh
+pip install git+https://github.com/FrankTheRope/scrollrank
+blindline scan map.tif --other-face map_reversed.tif --known known.json --pixel-um 9.362 --top 12 --out scan1 \
+  --backend gemini --model <model>
+```
+
+- `--other-face` is the same surface, mapped with the depth order reversed.
+- `known.json` names your known-line maps with at least one green card, in the spec format of
+  [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
+- The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below
+  the cut. **Those were not judged, so they are not blank.** Raise `--top` to judge more.
+- `--prepare-only` ranks and builds the pack without a model. The same command again resumes a stopped scan.
+- `--line-find CLONE` also ranks with line_find, from your clone of
+  [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and
+  `opencv-python`. Its code is MIT, but its glyph weights are CC BY-NC 4.0, so blindline does not ship them.
+
+## Build a pack by hand
 
 1. Write a spec ([docs/walkthrough.md](docs/walkthrough.md)) that lists your maps and cards. Use known-text windows as
    gate greens. Use the other face, `phase` and `block` shuffles, and blank windows as gate reds. Make your windows
@@ -102,10 +120,37 @@ found no public tool that does this. We checked this prior work, and we build on
 - [protonjls/vesuvius-first-letters](https://github.com/protonjls/vesuvius-first-letters) `bandscreen`: three
   blind LLM reviewers grade contact sheets with null tiles, under a validity rule.
 - [ScrollRank](https://github.com/FrankTheRope/scrollrank),
-  [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening) and
-  [ink-det](https://github.com/Ayyyn/ink-det) rank windows.
-- Colin Robinson's Lie Detector (placebo maps) and [ChaseHendrick/Scrolls](https://github.com/ChaseHendrick/Scrolls)
-  (reverse depth, neighbour sheet) test for false positives.
+  [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening) and `line_find` in
+  [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters) rank windows or lines.
+- [flfn triage](https://github.com/cabbry/first-letters-field-notes), Letter Hunter and Claim Verifier
+  ([vesuvius-ink-toolkit](https://github.com/davidgoldberg6060-oss/vesuvius-ink-toolkit)),
+  [ink-atlas](https://github.com/armando-gaona/vesuvius-ink-atlas),
+  [ink-audit](https://github.com/washwash2627-droid/vesuvius-ink-audit) and
+  [vc-reading-tools](https://github.com/DasPechCodeWeg/vc-reading-tools) score a map or a claim without a vision model.
+- Colin Robinson's [Lie Detector](https://github.com/colinrobinson-labs/ink-placebo-check) (placebo maps) and
+  [ChaseHendrick/Scrolls](https://github.com/ChaseHendrick/Scrolls) (reverse depth, neighbour sheet) test for false
+  positives.
+
+### Beside the other tools
+
+We ran the other public scorers on the 31 windows of our first check, each at its author's pass mark.
+[docs/comparison.md](docs/comparison.md) has all twelve. These are the closest ones:
+
+| Tool | Text found, of 10 | False alarms, of 21 | AUC | Per window |
+|---|---|---|---|---|
+| blindline | 10 | 0 | - | 8 model answers |
+| ScrollRank | 7 | 0 | 0.924 | 0.2 s, no key |
+| line_find | 6 | 0 | 0.967 | 12 s, no key |
+| Letter Hunter | 10 | 21 | 0.814 | 3.5 s, no key |
+| Claim Verifier | 10 | 14 | 0.643 | 0.5 s, no key |
+| flfn triage | 0 | 0 | 0.571 | 0.1 s, no key |
+
+- The test is ours and it is small: three scrolls, overlapping windows, chosen for blindline first.
+- `bandscreen` is the closest tool, and we did not run it. It starts from the CT, and its author reports both award tiles
+  found on two scrolls.
+- The others are better at speed, price and ranking. line_find put a text window first on all three scrolls.
+  blindline cannot rank, so `scan` uses these tools.
+- flfn was tested outside its intended window size (20 mm squares, plain Argus V3 maps), so its zero says little.
 
 ## Data, models and credits
 
