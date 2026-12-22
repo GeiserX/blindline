@@ -1,4 +1,4 @@
-"""Score a judged pack against its key, by the fixed bars (see BARS.md).
+"""Score a judged pack against its key, by the fixed bars (see docs/walkthrough.md).
 
 With K passes per state, a card has a yes count from 0 to K in each of the 4 states.
 

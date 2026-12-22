@@ -52,26 +52,41 @@ MUTANTS = [
 ]
 
 
+def run_tests(dst):
+    env = dict(os.environ, PYTHONPATH=dst)
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"],
+                          cwd=dst, env=env, capture_output=True, text=True)
+
+
+def copy_repo(d):
+    dst = os.path.join(d, "repo")
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.egg-info", ".pytest_cache"))
+    return dst
+
+
 def main():
+    # The unmutated suite must pass first. Without this, a missing pytest or numpy makes every mutant look caught.
+    with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
+        r = run_tests(copy_repo(d))
+        if r.returncode != 0:
+            print("baseline test run failed, so no mutant can be judged:\n" + (r.stdout + r.stderr)[-1500:])
+            return 2
     caught, failed = 0, []
     for name, rel, old, new in MUTANTS:
         with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
-            dst = os.path.join(d, "repo")
-            shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.egg-info", ".pytest_cache"))
+            dst = copy_repo(d)
             p = os.path.join(dst, rel)
             src = open(p).read()
             if src.count(old) != 1:
                 failed.append(f"{name}: text found {src.count(old)} times")
                 continue
             open(p, "w").write(src.replace(old, new))
-            env = dict(os.environ, PYTHONPATH=dst)
-            r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"],
-                               cwd=dst, env=env, capture_output=True, text=True)
-            if r.returncode != 0:
+            r = run_tests(dst)
+            if r.returncode == 1 and " failed" in r.stdout:
                 caught += 1
                 print(f"caught   {name}")
             else:
-                failed.append(f"{name}: tests still pass")
+                failed.append(f"{name}: tests still pass" if r.returncode == 0 else f"{name}: test run broke (exit {r.returncode})")
                 print(f"MISSED   {name}")
     print(f"{caught} of {len(MUTANTS)} mutants caught")
     for f in failed:

@@ -4,7 +4,7 @@ copied alone into an empty folder as ``card.png``, and one fixed line before the
 answer counts only if the model's single tool call was reading that file; any other tool call voids it.
 
   blindline judge PACK --backend command --k 3 --journal votes.jsonl \\
-      --cmd "python examples/cli_judges/antigravity_cli.py --model gemini-4-neon-medium {image} {prompt_file}"
+      --cmd "python $PWD/examples/cli_judges/antigravity_cli.py --model gemini-4-neon-medium {image} {prompt_file}"
 """
 import argparse
 import json

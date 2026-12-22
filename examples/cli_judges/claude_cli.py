@@ -3,7 +3,7 @@
 Use it through blindline's command backend:
 
   blindline judge PACK --backend command --k 3 --journal votes.jsonl \\
-      --cmd "python examples/cli_judges/claude_cli.py --model claude-opus-5-5 {image} {prompt_file}"
+      --cmd "python $PWD/examples/cli_judges/claude_cli.py --model claude-opus-5-5 {image} {prompt_file}"
 
 The CLI uses its own login (a subscription or ANTHROPIC_API_KEY). It prints the model's final text; blindline reads the
 JSON answer from it.

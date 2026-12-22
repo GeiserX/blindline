@@ -371,3 +371,24 @@ def test_command_backend_with_relative_pack_path(example, tmp_path, monkeypatch)
     jr = str(tmp_path / "v.jsonl")
     st = J.run("pack", jr, J.make_backend("command", None, toy_cmd()), k=1, workers=2, log=lambda *a: None)
     assert st["failed"] == 0 and st["missing"] == 0
+
+
+def test_readme_demo_block_runs_as_written(tmp_path):
+    """Run the README's "Try it without a key" block literally, from a folder that holds only examples/."""
+    import re
+    from pathlib import Path
+    import shutil
+    import subprocess
+    root = Path(__file__).resolve().parent.parent
+    exe = shutil.which("blindline")
+    if exe is None:
+        pytest.skip("blindline is not installed")
+    readme = (root / "README.md").read_text()
+    block = re.search(r"## Try it without a key\s+```sh\n(.*?)```", readme, re.S).group(1)
+    shutil.copytree(root / "examples", tmp_path / "examples")
+    env = dict(os.environ, PATH=os.path.dirname(exe) + os.pathsep + os.environ.get("PATH", ""))
+    p = subprocess.run(["bash", "-euo", "pipefail", "-c", block.replace("python ", sys.executable + " ")],
+                       cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    report = json.loads((tmp_path / "demo" / "report" / "report.json").read_text())
+    assert report["status"] == "VALID" and report["missing"] == 0
