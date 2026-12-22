@@ -134,7 +134,8 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 | flfn triage | 0 | 0 | 0.571 | 0.1 s, no key |
 
 - The test is ours and small: three scrolls, overlapping windows, chosen for blindline first.
-- `bandscreen` is the closest tool, and we did not run it. It found the award tiles on two scrolls. [Its blanks differ from ours](docs/comparison.md#two-kinds-of-blank).
+- `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls. Its blanks are maps
+  15 voxels off the surface. On PHerc0211 we measured a median of 8 to 10 voxels to the next winding, so we used [other blanks](docs/comparison.md#two-kinds-of-blank).
 - The others are faster, cheaper and can rank. line_find put a text window first on all three scrolls. `scan` uses them.
 - flfn was tested outside its intended window size (20 mm squares, plain Argus V3 maps), so its zero says little.
 
