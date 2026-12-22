@@ -61,8 +61,9 @@ in different ways.
 
 On PHerc0211 the windings are close together. From each of the windings w032 to w035 to the next one, we measured a median of
 8 to 10 voxels. So a map 15 voxels off one winding can lie on or near another, and what that one holds is not known. This is a
-limit of off-surface blanks on tightly wound papyrus. It does not weaken bandscreen's result: a null that held some writing
-would make its test stricter, not easier. In our test, we show six such maps apart and draw no conclusion from them.
+limit of off-surface blanks on tightly wound papyrus. It works in two directions. A call on a null that holds writing counts as
+a false call, so the count can be too high. But such a null is not a known blank, so fewer than 17 known blanks may have been
+tested. In our test, we show six such maps apart and draw no conclusion from them.
 
 Neither kind replaces papyrus that is known to be flat and blank. We know of no public label for it on this scroll.
 
