@@ -108,7 +108,7 @@ MUTANTS = [
     ("codex answer lost to the locale", "examples/cli_judges/codex_cli.py", '    sys.stdout.reconfigure(errors="backslashreplace")', "    pass"),
     ("scan ignores a map changed in place", "blindline/scan.py", "        h.update(np.ascontiguousarray(a).tobytes())", "        pass"),
     ("scan counts a dropped card as judged", "blindline/scan.py", '            if r["card"] in void:', "            if False:"),
-    ("0211 one part is enough", "evidence/pherc0211/score.py", 'NO READING")\n            return 2', 'NO READING")\n            continue'),
+    ("0211 one part is enough", "evidence/pherc0211/score.py", 'both parts.\\n\\nNO READING")\n            return 2', 'both parts.\\n\\nNO READING")\n            continue'),
     ("0211 missed first part ignored", "evidence/pherc0211/score.py", 'status == "VALID" and missed:', 'status == "VALID" and False:'),
     ("scan resumes on other inputs", "blindline/scan.py", 'if sc["inputs"] != inputs:', "if False:"),
     ("scan top not in the inputs", "blindline/scan.py", "known, um, top, bool(line_find)]", "known, um, bool(line_find)]"),
