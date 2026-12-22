@@ -90,7 +90,7 @@ def main(argv=None) -> int:
         res = S.score(o.pack, o.key, o.journal, o.k)
         S.write_reports(res, o.out)
         print(f"{res['status']}: {res['answers']} answers, {res['missing']} missing -> {o.out}/report.md")
-        return 0 if res["status"] == "VALID" else 4
+        return 0 if res["status"] == "VALID" and not res["missing"] else 4
     elif o.command == "verify":
         m = P.verify(o.pack)
         print(f"OK {m['n_cards']} cards, pack {m['pack_sha256'][:12]}")

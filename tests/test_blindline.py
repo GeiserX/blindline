@@ -265,6 +265,8 @@ def test_recount_accepts_the_evidence_and_refuses_what_score_refuses(tmp_path):
     assert flipped.returncode == 1 and "INVALID" in flipped.stdout
     mixed = _recount([{**rows[0], "model": "other"}] + rows[1:], tmp_path)
     assert mixed.returncode == 1 and "more than one judge" in mixed.stderr
+    labels = _recount([{**rows[0], "label": "other"}] + rows[1:], tmp_path)
+    assert labels.returncode == 1 and "more than one judge" in labels.stderr
     other = _recount([{**rows[0], "pack_sha256": "0" * 64}] + rows[1:], tmp_path)
     assert other.returncode == 1 and "another pack" in other.stderr
 
@@ -369,7 +371,7 @@ def item(kind, stage="completed", **kw):
 
 
 def test_codex_adapter_reads_a_clean_session(tmp_path):
-    ans, raw = codex_judge(tmp_path, [{"type": "turn.started"}, item("reasoning", text="r"), item("error", message="w"),
+    ans, raw = codex_judge(tmp_path, [{"type": "turn.started"}, item("reasoning", text="r"),
                                       item("agent_message", text=ANSWER),
                                       {"type": "turn.completed", "usage": {"output_tokens": 7}}])
     assert ans["line"] is True
@@ -389,7 +391,7 @@ def test_codex_adapter_sends_the_card_and_turns_the_tools_off(tmp_path):
 
 
 @pytest.mark.parametrize("extra", [item("command_execution"), item("command_execution", "started"),
-                                   item("web_search"), item("some_new_tool")])
+                                   item("web_search"), item("some_new_tool"), item("error", message="w")])
 def test_codex_adapter_voids_a_reply_after_a_tool_call(tmp_path, extra):
     ans, raw = codex_judge(tmp_path, [extra, item("agent_message", text=ANSWER)])
     assert ans is None and "answer discarded" in raw and ANSWER in raw
@@ -401,10 +403,54 @@ def test_codex_adapter_voids_text_beside_the_answer(tmp_path):
 
 
 def test_codex_adapter_failed_session_is_no_answer_and_a_limit_stops(tmp_path):
-    ans, _ = codex_judge(tmp_path, [item("agent_message", text=ANSWER)], code=1, stderr="stream lost")
-    assert ans is None
+    ans, raw = codex_judge(tmp_path, [item("agent_message", text=ANSWER)], code=1, stderr="stream lost" + "x" * 3000)
+    assert ans is None and ANSWER in raw and "stream lost" + "x" * 3000 in raw
     with pytest.raises(J.Stop):
         codex_judge(tmp_path, [{"type": "turn.failed", "error": {"message": "You've hit your usage limit"}}], code=1)
+
+
+def test_codex_adapter_timeout_keeps_the_reply_and_kills_the_whole_session(tmp_path):
+    import time
+    late = tmp_path / "late"
+    stub = tmp_path / "stuck.sh"
+    # The launcher starts a child that would write a file later. It must die with the call.
+    stub.write_text(f"echo '{json.dumps(item('agent_message', text='half'))}'\n(sleep 4; touch {late}) &\nwait\n")
+    (tmp_path / "p.txt").write_text("p")
+    r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--timeout", "2",
+                        "--codex", f"bash {stub}", str(tmp_path / "c.png"), str(tmp_path / "p.txt")],
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "half" in r.stdout and "no end of the session" in r.stderr
+    time.sleep(3)
+    assert not late.exists()
+
+
+def test_two_labels_do_not_share_a_journal(example, tmp_path):
+    d, _ = example
+    jr = str(tmp_path / "v.jsonl")
+    b = J.make_backend("command", None, toy_cmd())
+    J.run(str(d / "pack"), jr, b, k=1, limit=2, label="account A", log=lambda *a: None)
+    with pytest.raises(ValueError, match="label"):
+        J.run(str(d / "pack"), jr, b, k=1, label="account B", log=lambda *a: None)
+    J.run(str(d / "pack"), jr, b, k=1, limit=1, label="account A", log=lambda *a: None)
+    assert len(S.votes(jr)) == 3
+
+
+def test_missing_target_answer_fails_score_and_recount(tmp_path, monkeypatch):
+    from blindline import cli
+    root = os.path.dirname(HERE)
+    key = os.path.join(root, "evidence", "keys", "search.key.json")
+    target = next(c["id"] for c in json.load(open(key))["cards"] if c["role"] == "target")
+    rows = open(os.path.join(root, "evidence", "votes", "search-codexA.jsonl")).read().splitlines()
+    i = next(i for i, x in enumerate(rows) if json.loads(x)["card"] == target)
+    (tmp_path / "v.jsonl").write_text("\n".join(rows[:i] + rows[i + 1:]) + "\n")
+    r = subprocess.run([sys.executable, os.path.join(root, "evidence", "recount.py"), key, str(tmp_path / "v.jsonl"), "2"],
+                       capture_output=True, text=True)
+    assert r.returncode == 1 and "INCOMPLETE" in r.stdout
+    args = ["score", "p", "--key", "k", "--journal", "j", "--out", str(tmp_path)]
+    monkeypatch.setattr(S, "write_reports", lambda *a: None)
+    for missing, code in ((0, 0), (1, 4)):
+        monkeypatch.setattr(S, "score", lambda *a, m=missing: {"status": "VALID", "answers": 1, "missing": m})
+        assert cli.main(args) == code
 
 
 # ------------------------------------------------------------------ score

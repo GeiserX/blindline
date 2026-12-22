@@ -51,3 +51,10 @@
     tell the accounts apart.
   - From this backend on, a journal keeps the whole raw reply (`raw`). The older journals have `raw_tail`, the last 300
     characters.
+- **2026-12-22, after the Codex votes and scores: stricter checks, from a review.** No vote, card, bar or score changed.
+  - The adapter now voids a session with an `error` item, which is a warning of the CLI. At the time of the votes it
+    let such an item pass and did not record it. A tool call was always voided.
+  - The adapter now keeps the messages and the full error output of a failed or stuck session. No Codex call failed.
+  - A journal now holds one label only, so the votes of two accounts cannot mix under different labels. The four
+    counted journals already had one label each.
+  - `recount.py` and the exit code of `score` now need every answer, also those of the targets.

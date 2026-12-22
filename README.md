@@ -44,6 +44,8 @@ each call in an empty temporary folder, so give the script by its absolute path 
    the Claude Code, Antigravity and Codex CLI adapters in `examples/cli_judges/`.
    The `openai`, `anthropic` and `gemini` backends are tested only against mock responses and have not made a live
    call yet. All the evidence below came through the three CLI adapters.
+   The journal keeps the whole reply or error output of every call. Read it before you share it, because a CLI can
+   print private paths or account details.
 4. `blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report` writes `report.md`, `cards.csv` and
    `report.json`.
 

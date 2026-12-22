@@ -3,7 +3,8 @@
 
   python evidence/recount.py KEY.json VOTES.jsonl K
 
-Exit code 0 only when the pack is VALID. Votes of two judges, or of another pack than the key's, are refused.
+Exit code 0 only when the pack is VALID and no answer is missing. Votes of two judges or
+labels, or of another pack than the key's, are refused.
 """
 import json
 import math
@@ -18,7 +19,7 @@ def main(keyp, votesp, k):
         j = json.loads(line)
         if j.get("pack_sha256", key["pack_sha256"]) != key["pack_sha256"]:
             raise SystemExit("REFUSED: votes of another pack")
-        judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))
+        judges.add((j.get("judge") or ("untagged", j.get("backend"), j.get("model")), j.get("label") or ""))
         a = j.get("answer")
         if isinstance(a, dict) and isinstance(a.get("line"), bool):
             v.setdefault((j["state"], j["card"], int(j["pass"])), a["line"])
@@ -29,7 +30,7 @@ def main(keyp, votesp, k):
     for c in key["cards"]:
         ys = [sum(v.get((s, c["id"], p), False) for p in range(1, k + 1)) for s in ("s0", "s1", "s2", "s3")]
         n = sum(1 for s in ("s0", "s1", "s2", "s3") for p in range(1, k + 1) if (s, c["id"], p) in v)
-        missing += 4 * k - n if c["gate"] else 0
+        missing += 4 * k - n
         hits = sum(y >= hb for y in ys)
         quiet = hits == 0 and sum(ys) <= qm
         if c["role"] == "green" and c["gate"] and hits < 3 or c["role"] == "red" and c["gate"] and not quiet:

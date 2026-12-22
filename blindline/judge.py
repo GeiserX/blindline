@@ -199,13 +199,15 @@ def judge_id(backend: Backend) -> str:
     return hashlib.sha256(json.dumps([backend.name, backend.model, backend.cmd]).encode()).hexdigest()[:12]
 
 
-def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> None:
-    """Refuse a journal with votes of another pack, or of more than one judge.
+def check_journal(journal: str, pack_sha256: str, judge: str | None = None, label: str = "") -> None:
+    """Refuse a journal with votes of another pack, of more than one judge, or under more than one label.
+
+    One command can run under two accounts. blindline cannot see the account, so give each account its own ``--label``.
 
     A line without ``judge`` was written before the field existed, and its backend and model stand in for it. Such a
     journal can still be scored, but not resumed: nothing in it shows which command gave the votes.
     """
-    judges = {judge} if judge else set()
+    judges = {(judge, label)} if judge else set()
     if os.path.exists(journal):
         for line in open(journal):
             if not line.strip():
@@ -213,9 +215,10 @@ def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> N
             j = json.loads(line)
             if j.get("pack_sha256", pack_sha256) != pack_sha256:
                 raise ValueError(f"{journal} holds votes of another pack; use a new journal")
-            judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))
+            judges.add((j.get("judge") or ("untagged", j.get("backend"), j.get("model")), j.get("label") or ""))
     if len(judges) > 1:
-        raise ValueError(f"{journal} holds votes of another judge (backend, model or command), or of an unknown one; use a new journal")
+        raise ValueError(f"{journal} holds votes of another judge (backend, model, command or label), "
+                         "or of an unknown one; use a new journal")
 
 
 def answered(journal: str) -> set:
@@ -244,7 +247,7 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
     prompt = open(PROMPT).read().strip()
     jobs = jobs_of(meta, k, seed=int(meta["pack_sha256"][:8], 16))
     judge = judge_id(backend)
-    check_journal(journal, meta["pack_sha256"], judge)
+    check_journal(journal, meta["pack_sha256"], judge, label)
     done = answered(journal)
     todo = [j for j in jobs if j not in done]
     if limit is not None:
