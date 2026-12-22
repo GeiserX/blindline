@@ -19,3 +19,5 @@ notes. To leave out only the notes on w047 to w094 would have shown which cards 
 |---|---|
 | `flat-C` (Claude) | `559c6b74075f2e2fa5ec7efb3fc3c2be5e82e33a536c8d00f03afd882b454669` |
 | `flat-G` (Gemini) | `f3ed72e8fe60c9417ab5ccd807588ea2a7ae2afc40070ed7e5db51b02eccb4e5` |
+| `flat-second-C` (Claude) | `ee4fdf62e1b0302ac2795bb44ec06e9ec3cc03503773cdb6be9196dee2f69643` |
+| `flat-second-G` (Gemini) | `c2f57ea97cb5f3de0d89193f6942423f82e29349edbab635aa224fedbf0875f6` |
