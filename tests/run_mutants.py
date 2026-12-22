@@ -7,6 +7,7 @@ Each mutant replaces one exact piece of source text in a temporary copy of the r
 counts as an error (so a refactor cannot silently turn a mutant into a no-op). Exit code 0 only if every mutant is
 caught.
 """
+import concurrent.futures as cf
 import os
 import shutil
 import subprocess
@@ -42,8 +43,22 @@ MUTANTS = [
     ("region ignored", "blindline/mapio.py", "origin = (r[0], r[2])", "origin = (0, 0)"),
     ("tifxyz ignored", "blindline/mapio.py", "ok = ok & tifxyz_valid(tifxyz, v.shape)", "ok = ok"),
     ("login error not a stop", "blindline/judge.py", "if STOP_RE.search(tail):", "if False:"),
-    ("no answer counted as no", "blindline/judge.py", "if isinstance(obj, dict) and isinstance(obj.get(\"line\"), bool):",
-     "if isinstance(obj, dict):"),
+    ("no answer counted as no", "blindline/judge.py", 'return objs[0] if isinstance(objs[0].get("line"), bool) else None',
+     "return objs[0]"),
+    ("text around the answer allowed", "blindline/judge.py", "        except ValueError:\n            return None\n        objs",
+     "        except ValueError:\n            i += 1\n            continue\n        objs"),
+    ("second answer allowed", "blindline/judge.py", ' or any("line" in o for o in objs[1:])', ""),
+    ("journal of another judge accepted", "blindline/judge.py", 'judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))', "pass"),
+    ("untagged votes not checked", "blindline/judge.py", 'judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))',
+     'judges.update({j["judge"]} if j.get("judge") else ())'),
+    ("long code fence refused", "blindline/judge.py", '"^(`{3,})', '"^(`{3})'),
+    ("recount ignores missing answers", "evidence/recount.py", '"INCOMPLETE" if missing else ', ""),
+    ("recount mixes judges", "evidence/recount.py", "if len(judges) > 1:", "if False:"),
+    ("recount takes another pack", "evidence/recount.py", 'if j.get("pack_sha256", key["pack_sha256"]) != key["pack_sha256"]:', "if False:"),
+    ("recount always succeeds", "evidence/recount.py", 'return 0 if status == "VALID" else 1', "return 0"),
+    ("votes of another pack accepted", "blindline/judge.py", 'if j.get("pack_sha256", pack_sha256) != pack_sha256:', "if False:"),
+    ("run skips the journal check", "blindline/judge.py", '    check_journal(journal, meta["pack_sha256"], judge)\n', ""),
+    ("score skips the journal check", "blindline/score.py", '    check_journal(journal, meta["pack_sha256"])\n', ""),
     ("rerun repeats answered jobs", "blindline/judge.py", "todo = [j for j in jobs if j not in done]", "todo = list(jobs)"),
     ("cli judge branch dead", "blindline/cli.py", 'elif o.command == "judge":', 'elif o.command == "judge-x":'),
     ("relative card path", "blindline/judge.py", "img = os.path.abspath(png_path)", "img = png_path"),
@@ -64,6 +79,24 @@ def copy_repo(d):
     return dst
 
 
+def try_mutant(mutant):
+    """None when the tests catch the mutant, otherwise what went wrong."""
+    name, rel, old, new = mutant
+    with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
+        dst = copy_repo(d)
+        p = os.path.join(dst, rel)
+        src = open(p).read()
+        if src.count(old) != 1:
+            return f"{name}: text found {src.count(old)} times"
+        open(p, "w").write(src.replace(old, new))
+        r = run_tests(dst)
+    if r.returncode == 1 and " failed" in r.stdout:
+        print(f"caught   {name}", flush=True)
+        return None
+    print(f"MISSED   {name}", flush=True)
+    return f"{name}: tests still pass" if r.returncode == 0 else f"{name}: test run broke (exit {r.returncode})"
+
+
 def main():
     # The unmutated suite must pass first. Without this, a missing pytest or numpy makes every mutant look caught.
     with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
@@ -71,24 +104,10 @@ def main():
         if r.returncode != 0:
             print("baseline test run failed, so no mutant can be judged:\n" + (r.stdout + r.stderr)[-1500:])
             return 2
-    caught, failed = 0, []
-    for name, rel, old, new in MUTANTS:
-        with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
-            dst = copy_repo(d)
-            p = os.path.join(dst, rel)
-            src = open(p).read()
-            if src.count(old) != 1:
-                failed.append(f"{name}: text found {src.count(old)} times")
-                continue
-            open(p, "w").write(src.replace(old, new))
-            r = run_tests(dst)
-            if r.returncode == 1 and " failed" in r.stdout:
-                caught += 1
-                print(f"caught   {name}")
-            else:
-                failed.append(f"{name}: tests still pass" if r.returncode == 0 else f"{name}: test run broke (exit {r.returncode})")
-                print(f"MISSED   {name}")
-    print(f"{caught} of {len(MUTANTS)} mutants caught")
+    # Each mutant has its own copy of the repository, so a few can run side by side.
+    with cf.ThreadPoolExecutor(4) as ex:
+        failed = [r for r in ex.map(try_mutant, MUTANTS) if r is not None]
+    print(f"{len(MUTANTS) - len(failed)} of {len(MUTANTS)} mutants caught")
     for f in failed:
         print("  -", f)
     return 0 if not failed else 1

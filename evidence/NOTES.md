@@ -31,3 +31,12 @@
   columns 671 to 4432). No card-sized window lies at least half inside the labelled area without ink labels. A window
   outside the labelled area is unlabelled, and unlabelled does not mean no ink. So there are no trustworthy hard
   negatives of this kind in the data we hold, and no extra pack was built.
+- **2026-12-22, after all votes and scores: two checks were too loose.** Both are now strict.
+  - A reply counted when an answer object stood anywhere in it, so an example quoted in a refusal would have counted.
+    Now the reply must be the answer and nothing else.
+  - A journal could mix the votes of two judges or two packs. Now `judge` and `score` refuse that. The evidence votes
+    used one journal per pack and backend.
+
+  The journals keep only the last 300 characters of each reply. Of the 920 counted answers, 304 replies fit in full,
+  and each is the answer and nothing else. The other 616 end with their answer, but the record cannot rule out text
+  before it. No vote, key, card, bar or score changed.

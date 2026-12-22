@@ -20,6 +20,7 @@ import json
 import math
 import os
 
+from .judge import check_journal
 from .pack import verify
 
 STATE_FLIP = {"s0": (0, 0), "s1": (1, 1), "s2": (0, 1), "s3": (1, 0)}   # (flip top-bottom, flip left-right)
@@ -53,6 +54,7 @@ def score(pack_dir: str, key_path: str, journal: str, k: int) -> dict:
     key = json.load(open(key_path))
     if key["pack_sha256"] != meta["pack_sha256"]:
         raise ValueError("the key belongs to another pack")
+    check_journal(journal, meta["pack_sha256"])
     v = votes(journal)
     hb, qm = hit_bar(k), quiet_max(k)
     rows, missing_gate, missing_any = [], 0, 0

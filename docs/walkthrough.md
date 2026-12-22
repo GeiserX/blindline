@@ -73,8 +73,9 @@ blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report
 ```
 
 `judge` asks K times per card and state, in a random order, one fresh call each. It writes every answer to the
-journal, and a rerun fills only what is missing. A login or quota error stops the run. `blindline verify P` checks
-every card file against `P/pack.json`.
+journal, and a rerun fills only what is missing. Use one journal per pack and per judge: a journal with the votes of
+another pack, backend, model or command is refused. The reply must be the JSON answer and nothing else. A login or
+quota error stops the run. `blindline verify P` checks every card file against `P/pack.json`.
 
 ## 5. The bars
 
