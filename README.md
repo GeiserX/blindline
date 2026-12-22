@@ -22,13 +22,11 @@ pip install -e ".[test]" && pytest
 ## Try it without a key
 
 ```sh
-python examples/synthetic.py demo
+python examples/synthetic.py demo      # the toy judge below is a row detector, not a model
 blindline pack demo/spec.json --pack demo/pack --key demo/key
 blindline judge demo/pack --backend command --cmd "python $PWD/examples/toy_judge.py {image}" --k 2 --journal demo/votes.jsonl
 blindline score demo/pack --key demo/key/key.json --journal demo/votes.jsonl --k 2 --out demo/report
 ```
-
-The toy judge is a row detector, not a model.
 
 ## Scan a whole map
 
@@ -72,18 +70,20 @@ before each key. `python evidence/check_hashes.py` recomputes the frozen hashes,
 ### PHerc0211: does it find prize text, and does it reject papyrus that cannot show letters?
 
 The First Letters prize for PHerc0211 was awarded on 2026-11-15. We made our own maps from the public scan with the winner's
-ink model. We pushed the rule ([RULE-0211.md](evidence/RULE-0211.md)) before the first vote. Blank cards are mostly
-oblique cuts: surfaces that cross the sheets at an angle, so no sheet stays on them long enough to show a letter.
+ink model. We pushed the rule ([RULE-0211.md](evidence/RULE-0211.md)) before the first vote. There are three kinds of blank.
+Oblique cuts cross the sheets at an angle, so no letter can show. Other faces keep the look of a flat sheet. Shuffles do not.
 
 ![Six cards of the test with the votes of both judges, among them the two blank cards that Claude called](docs/img/pherc0211.png)
 
-| Judge | Prize-text cards called (bar: 9 of 11) | Blank cards called (bar: 5%) | Result |
-|---|---|---|---|
-| Claude `claude-opus-5-6` | 11 of 11 | **2 of 65** (1 of 50 cuts, 1 of 9 other faces, 0 of 6 shuffles), 1 more undecided | both bars passed |
-| Gemini `gemini-4-neon-medium` | 11 of 11 | 0 of 65 | both bars passed |
+| Judge | Prize text called (bar: 9 of 11) | Other faces called | Oblique cuts called | Shuffles called | All blanks (bar: 5%) |
+|---|---|---|---|---|---|
+| Claude `claude-opus-5-6` | 11 of 11 | **1 of 9** | **1 of 50**, 1 more undecided | 0 of 6 | 2 of 65, passed |
+| Gemini `gemini-4-neon-medium` | 11 of 11 | 0 of 9 | 0 of 50 | 0 of 6 | 0 of 65, passed |
 
-- The 11 text cards are views of one written area, and that text is strong. Fainter text can be missed: winding w033 shows part
-  of the same text (measured after the votes), and both judges left it undecided.
+- 2 of 65 is not the error rate on flat papyrus. Most blanks are cuts, which can look unlike a flat sheet. The flat blanks are only
+  9 cards, too few for a rate, and Claude's 1 of 9 is above 5%.
+- The 11 text cards show one written area with strong ink. Fainter text can be missed: winding w033 shows part of it (measured
+  after the votes), and both judges left it undecided.
 - The judge sees the map, not the scroll. On the map that the ink9um model makes of the same prize text, neither judge called it.
 - `blindline scan` ranked five windings around the prize. ScrollRank put the windows on prize winding w034 at places 2 to 6 and
   16 of 56. line_find put the prize line first of 30. Claude called w034, and also the same wrong other face as above.
@@ -102,12 +102,11 @@ What the evidence does **not** show:
 - Few known texts, all easy: four scrolls, one written area each. Repeated answers and overlapping cards are not independent.
 - 306B and 343 are not held out. The prompt was written after reading earlier judges' notes on them, and the ink model had
   seen them. w058 and PHerc0211 are held out for both.
-- No flat papyrus that is labelled "no ink". The cuts are real papyrus, but a clean margin may look different.
-- No new letters. We have found none with this tool.
+- No flat papyrus that is labelled "no ink", such as a clean margin.
+- No new letters, and no recall over a whole scroll. All maps are small.
 - Hidden papyrus is not blank papyrus. A quiet window says nothing about a part that you masked, and in our tests a mask was
   enough to hide a known line. Put the same mask on a known line and check that the judge still calls it.
 - No judge failed its controls here, so these packs do not show the controls catching a bad judge.
-- No recall over a whole scroll. All maps are small.
 
 ## What is new, and what is not
 
@@ -135,7 +134,7 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 | flfn triage | 0 | 0 | 0.571 | 0.1 s, no key |
 
 - The test is ours and small: three scrolls, overlapping windows, chosen for blindline first.
-- `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls.
+- `bandscreen` is the closest tool, and we did not run it. It found the award tiles on two scrolls. [Its blanks differ from ours](docs/comparison.md#two-kinds-of-blank).
 - The others are faster, cheaper and can rank. line_find put a text window first on all three scrolls. `scan` uses them.
 - flfn was tested outside its intended window size (20 mm squares, plain Argus V3 maps), so its zero says little.
 

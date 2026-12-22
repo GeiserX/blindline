@@ -50,6 +50,22 @@ separates text from the 21 quiet windows (0.5 is chance, 1.0 is perfect). blindl
 - **Whole-band evidence.** [bandscreen](https://github.com/protonjls/vesuvius-first-letters) starts from the CT. Its author
   reports that it found both award tiles on PHerc0211 (308 tiles) and on PHerc0343 (388 tiles). We did not rerun it.
 
+## Two kinds of blank
+
+bandscreen and blindline both check that a judge stays quiet where there should be nothing to read. They build that check
+in different ways.
+
+- **bandscreen** maps the same papyrus 15 voxels off the surface. The map keeps the texture of a flat sheet. On its PHerc0211
+  run, 17 of the 308 tiles were such nulls, and its three reviewers graded 0, 1 and 0 of them as candidates.
+- **blindline** uses oblique cuts, other faces and shuffles. The cuts cannot show a letter, but they can look unlike a flat sheet.
+
+On PHerc0211 the windings are close together. From each of the windings w032 to w035 to the next one, we measured a median of
+8 to 10 voxels. So a map 15 voxels off one winding can lie on or near another, and what that one holds is not known. This is a
+limit of off-surface blanks on tightly wound papyrus. It does not weaken bandscreen's result: a null that held some writing
+would make its test stricter, not easier. In our test, we show six such maps apart and draw no conclusion from them.
+
+Neither kind replaces papyrus that is known to be flat and blank. We know of no public label for it on this scroll.
+
 ## Changes after the rule was fixed
 
 - The first tripwire run was invalid. Its cell size is fixed for 2.4 µm pixels, so we resampled the maps and ran it again.
