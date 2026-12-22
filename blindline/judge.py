@@ -38,7 +38,11 @@ TIMEOUT = 600
 
 
 class Stop(Exception):
-    """A failure that should stop the run: a login or quota error."""
+    """A failure that should stop the run: a login or quota error. ``raw`` is the whole output of the call."""
+
+    def __init__(self, message: str, raw: str = ""):
+        super().__init__(message)
+        self.raw = raw or message
 
 
 STOP_RE = re.compile(r"\b(401|403|unauthori[sz]ed|invalid api key|permission denied|quota|usage limit|rate limit|429)\b",
@@ -176,7 +180,7 @@ class Command(Backend):
             if p.returncode != 0:
                 tail = (p.stderr or "")[-400:] + (p.stdout or "")[-400:]
                 if STOP_RE.search(tail):
-                    raise Stop(f"exit {p.returncode}: {tail.strip()[-300:]}")
+                    raise Stop(f"exit {p.returncode}: {tail.strip()[-300:]}", f"{p.stderr or ''}{p.stdout or ''}")
                 return None, f"exit {p.returncode}: {p.stderr or ''}{p.stdout or ''}"
             return parse_answer(text), text
 
@@ -267,20 +271,22 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
         s, cid, p = job
         png = os.path.join(pack_dir, s, f"{cid}.png")
         for attempt in (1, 2):
-            t0 = time.time()
+            t0, stopped = time.time(), False
             try:
                 ans, raw = backend.ask(png, prompt)
                 err = None if ans is not None else "no answer with a boolean 'line'"
             except Stop as e:
                 stats["stopped"] = str(e)
                 stop.set()
-                return
+                ans, raw, err, stopped = None, e.raw, f"Stop: {e}", True
             except Exception as e:  # network or parse failure: logged, retried once
                 ans, raw, err = None, "", f"{type(e).__name__}: {e}"
             write({"state": s, "card": cid, "pass": p, "attempt": attempt, "answer": ans, "error": err,
                    "backend": backend.name, "model": backend.model, "label": label,
                    "pack_sha256": meta["pack_sha256"], "judge": judge,
                    "seconds": round(time.time() - t0, 1), "raw": raw or ""})
+            if stopped:
+                return
             if ans is not None:
                 with lock:
                     stats["ok"] += 1

@@ -46,6 +46,8 @@ def read_events(stdout):
         try:
             ev = json.loads(line)
         except ValueError:
+            if line.strip():
+                errors.append(line)  # half an event of a stopped session: kept for the record
             continue
         if not isinstance(ev, dict):
             continue

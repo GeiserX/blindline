@@ -414,14 +414,26 @@ def test_codex_adapter_timeout_keeps_the_reply_and_kills_the_whole_session(tmp_p
     late = tmp_path / "late"
     stub = tmp_path / "stuck.sh"
     # The launcher starts a child that would write a file later. It must die with the call.
-    stub.write_text(f"echo '{json.dumps(item('agent_message', text='half'))}'\n(sleep 4; touch {late}) &\nwait\n")
+    stub.write_text(f"echo '{json.dumps(item('agent_message', text='half'))}'\nprintf '{{\"type\":\"item.comp'\n(sleep 4; touch {late}) &\nwait\n")
     (tmp_path / "p.txt").write_text("p")
     r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--timeout", "2",
                         "--codex", f"bash {stub}", str(tmp_path / "c.png"), str(tmp_path / "p.txt")],
                        capture_output=True, text=True)
     assert r.returncode == 1 and "half" in r.stdout and "no end of the session" in r.stderr
+    assert '{"type":"item.comp' in r.stderr
     time.sleep(3)
     assert not late.exists()
+
+
+def test_a_call_that_stops_the_run_is_in_the_journal(example, tmp_path):
+    d, _ = example
+    script, jr = tmp_path / "s.py", str(tmp_path / "v.jsonl")
+    script.write_text(f"import sys; print('reply' + 'x' * 2000); print({ANSWER!r}); sys.exit('429 usage limit')")
+    st = J.run(str(d / "pack"), jr, J.make_backend("command", None, f"{sys.executable} {script}"), k=1, workers=1,
+               log=lambda *a: None)
+    recs = [json.loads(line) for line in open(jr)]
+    assert st["stopped"] and len(recs) == 1 and recs[0]["answer"] is None and recs[0]["error"].startswith("Stop: ")
+    assert "reply" + "x" * 2000 in recs[0]["raw"] and ANSWER in recs[0]["raw"]
 
 
 def test_two_labels_do_not_share_a_journal(example, tmp_path):
