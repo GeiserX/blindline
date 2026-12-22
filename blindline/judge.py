@@ -9,8 +9,8 @@ Backends (the key is read from the environment, never from a file or the command
                 standard output must be the JSON answer and nothing else (see ``parse_answer``). Use it for a local
                 model or an agent CLI.
 
-Every answer goes to a journal (JSON lines). A rerun skips the jobs that already have an answer, so a stopped run can
-be filled. A journal belongs to one pack and one judge: a run refuses a journal with another's votes. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
+Every answer goes to a journal (JSON lines), with the whole raw reply. A rerun skips the jobs that already have an
+answer, so a stopped run can be filled. A journal belongs to one pack and one judge: a run refuses a journal with another's votes. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
 """
 from __future__ import annotations
 
@@ -38,7 +38,11 @@ TIMEOUT = 600
 
 
 class Stop(Exception):
-    """A failure that should stop the run: a login or quota error."""
+    """A failure that should stop the run: a login or quota error. ``raw`` is the whole output of the call."""
+
+    def __init__(self, message: str, raw: str = ""):
+        super().__init__(message)
+        self.raw = raw or message
 
 
 STOP_RE = re.compile(r"\b(401|403|unauthori[sz]ed|invalid api key|permission denied|quota|usage limit|rate limit|429)\b",
@@ -176,9 +180,9 @@ class Command(Backend):
             if p.returncode != 0:
                 tail = (p.stderr or "")[-400:] + (p.stdout or "")[-400:]
                 if STOP_RE.search(tail):
-                    raise Stop(f"exit {p.returncode}: {tail.strip()[-300:]}")
-                return None, f"exit {p.returncode}: {tail.strip()[-300:]}"
-            return parse_answer(text), text[-2000:]
+                    raise Stop(f"exit {p.returncode}: {tail.strip()[-300:]}", f"{p.stderr or ''}{p.stdout or ''}")
+                return None, f"exit {p.returncode}: {p.stderr or ''}{p.stdout or ''}"
+            return parse_answer(text), text
 
 
 BACKENDS = {"openai": OpenAI, "anthropic": Anthropic, "gemini": Gemini, "command": Command}
@@ -199,13 +203,15 @@ def judge_id(backend: Backend) -> str:
     return hashlib.sha256(json.dumps([backend.name, backend.model, backend.cmd]).encode()).hexdigest()[:12]
 
 
-def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> None:
-    """Refuse a journal with votes of another pack, or of more than one judge.
+def check_journal(journal: str, pack_sha256: str, judge: str | None = None, label: str = "") -> None:
+    """Refuse a journal with votes of another pack, of more than one judge, or under more than one label.
+
+    One command can run under two accounts. blindline cannot see the account, so give each account its own ``--label``.
 
     A line without ``judge`` was written before the field existed, and its backend and model stand in for it. Such a
     journal can still be scored, but not resumed: nothing in it shows which command gave the votes.
     """
-    judges = {judge} if judge else set()
+    judges = {(judge, label)} if judge else set()
     if os.path.exists(journal):
         for line in open(journal):
             if not line.strip():
@@ -213,9 +219,10 @@ def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> N
             j = json.loads(line)
             if j.get("pack_sha256", pack_sha256) != pack_sha256:
                 raise ValueError(f"{journal} holds votes of another pack; use a new journal")
-            judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))
+            judges.add((j.get("judge") or ("untagged", j.get("backend"), j.get("model")), j.get("label") or ""))
     if len(judges) > 1:
-        raise ValueError(f"{journal} holds votes of another judge (backend, model or command), or of an unknown one; use a new journal")
+        raise ValueError(f"{journal} holds votes of another judge (backend, model, command or label), "
+                         "or of an unknown one; use a new journal")
 
 
 def answered(journal: str) -> set:
@@ -244,7 +251,7 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
     prompt = open(PROMPT).read().strip()
     jobs = jobs_of(meta, k, seed=int(meta["pack_sha256"][:8], 16))
     judge = judge_id(backend)
-    check_journal(journal, meta["pack_sha256"], judge)
+    check_journal(journal, meta["pack_sha256"], judge, label)
     done = answered(journal)
     todo = [j for j in jobs if j not in done]
     if limit is not None:
@@ -264,20 +271,22 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
         s, cid, p = job
         png = os.path.join(pack_dir, s, f"{cid}.png")
         for attempt in (1, 2):
-            t0 = time.time()
+            t0, stopped = time.time(), False
             try:
                 ans, raw = backend.ask(png, prompt)
                 err = None if ans is not None else "no answer with a boolean 'line'"
             except Stop as e:
                 stats["stopped"] = str(e)
                 stop.set()
-                return
+                ans, raw, err, stopped = None, e.raw, f"Stop: {e}", True
             except Exception as e:  # network or parse failure: logged, retried once
                 ans, raw, err = None, "", f"{type(e).__name__}: {e}"
             write({"state": s, "card": cid, "pass": p, "attempt": attempt, "answer": ans, "error": err,
                    "backend": backend.name, "model": backend.model, "label": label,
                    "pack_sha256": meta["pack_sha256"], "judge": judge,
-                   "seconds": round(time.time() - t0, 1), "raw_tail": (raw or "")[-300:]})
+                   "seconds": round(time.time() - t0, 1), "raw": raw or ""})
+            if stopped:
+                return
             if ans is not None:
                 with lock:
                     stats["ok"] += 1
