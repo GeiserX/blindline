@@ -409,6 +409,17 @@ def test_codex_adapter_voids_a_reply_after_a_tool_call(tmp_path, extra):
     assert ans is None and "answer discarded" in raw and ANSWER in raw
 
 
+def test_codex_adapter_voids_a_session_with_a_broken_byte(tmp_path):
+    """The broken byte sits in the type of a tool event, which would otherwise pass unseen."""
+    stub = tmp_path / "s.py"
+    good = json.dumps(item("agent_message", text=ANSWER)).encode()
+    stub.write_text(f"import sys\nsys.stdout.buffer.write({json.dumps(item('command_execution')).encode().replace(b'item.', b'it' + bytes([255]) + b'em.') + b'%s' + good + b'%s'!r}.replace(b'%s', b'\\n'))\n")
+    (tmp_path / "p.txt").write_text("p")
+    r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--codex",
+                        f"{sys.executable} {stub}", str(tmp_path / "c.png"), str(tmp_path / "p.txt")], capture_output=True, text=True)
+    assert r.returncode == 1 and "bytes that are not text" in r.stderr and ANSWER in r.stdout
+
+
 def test_codex_adapter_voids_text_beside_the_answer(tmp_path):
     ans, raw = codex_judge(tmp_path, [item("agent_message", text="Let me look."), item("agent_message", text=ANSWER)])
     assert ans is None and "Let me look." in raw

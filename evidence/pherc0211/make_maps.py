@@ -1,7 +1,7 @@
 import sys,os,json,time,queue,threading,torch; from cut import *
 sys.path.insert(0,'studio/studio-multiscroll-cpt-20261023/hf'); import inference as I
 from PIL import Image
-os.makedirs("maps",exist_ok=True); C=Vol(CT); S=Vol(SURF); F=list(range(-8,8)); R=list(range(8,-8,-1))
+os.makedirs("maps",exist_ok=True); C=Vol(CT); S=Vol(SURF); F=list(range(-8,8)); R=F[::-1]  # the frozen cards used 8..-7, one voxel off: NOTES.md
 jobs=[]
 V9="data/v9m/mesh/normalized-tifxyz"
 def whole(name,mesh,offs): jobs.append((name,lambda: sample(C,*points(tifxyz(mesh)[0],tifxyz(mesh)[0].shape[0]*20,tifxyz(mesh)[0].shape[1]*20),offs,40)[0],{}))

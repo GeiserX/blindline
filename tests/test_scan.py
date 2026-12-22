@@ -104,6 +104,32 @@ def test_a_surface_narrower_than_the_ranker_window_gets_a_smaller_one():
     assert N.window_mm([m(2100, 5000), m(1300, 5000)], 10) == 10  # one window for both faces
 
 
+def test_scan_sees_a_zarr_changed_in_place(world, ranked_path, tmp_path):
+    import zarr
+    z = zarr.open(str(tmp_path / "m.zarr"), mode="w", shape=np.load(world / "text_face.npy").shape, dtype="f4")
+    z[:] = np.load(world / "text_face.npy")
+    a = args(world, tmp_path / "s", "--top", "1", "--prepare-only")
+    a[1] = str(tmp_path / "m.zarr")
+    assert cli.main(a) == 0 and cli.main(a) == 0
+    z[0, 0] = 0.123
+    with pytest.raises(ValueError, match="other inputs"):
+        cli.main(a)
+
+
+def test_scan_does_not_count_a_dropped_card_as_judged(world, ranked_path, tmp_path, monkeypatch):
+    real = N.choose
+
+    def choose(ranked, maps, wpx, top):            # W02 hangs far off the map
+        cards = real(ranked, maps, wpx, top)
+        cards[1]["yx"] = [-1500, cards[1]["yx"][1]]
+        return cards
+    monkeypatch.setattr(N, "choose", choose)
+    assert cli.main(args(world, tmp_path / "s", "--top", "2")) == 0
+    sc = json.load(open(tmp_path / "s" / "scan.json"))
+    assert [c["name"] for c in sc["cards"]] == ["W01"] and {r["card"] for r in sc["ranked"]} == {"W01", None}
+    assert "of the 1 windows it saw" in open(tmp_path / "s" / "scan.html").read()
+
+
 def test_scan_without_the_ranker_says_so(world, tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
     with pytest.raises(ValueError, match="scrollrank is not installed"):

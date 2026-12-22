@@ -64,10 +64,16 @@ def read_events(stdout):
     return messages, other, errors, model, usage
 
 
+def readable(text):
+    """(text with every broken byte replaced, whether there was one). A broken byte can hide the type of an event."""
+    fixed = text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+    return fixed, fixed != text
+
+
 def run(cmd, timeout):
     """(exit code or None on a timeout, stdout, stderr). The whole process group dies with the call."""
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
-                         errors="replace", start_new_session=True)
+                         errors="surrogateescape", start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out, err
@@ -100,10 +106,13 @@ def main():
             json.dump(SCHEMA, f)
         code, out, err = run(command(o.codex, o.model, o.effort, os.path.abspath(o.image), prompt, folder, schema),
                              o.timeout)
-    messages, other, errors, model, usage = read_events(out)
+    clean, broken = readable(out)
+    messages, other, errors, model, usage = read_events(clean)
     print("\n".join(messages))
-    if other or code != 0 or not messages:
-        sys.stderr.write("\n".join([err] + errors) + "\n")
+    if other or broken or code != 0 or not messages:
+        sys.stderr.write("\n".join([readable(err)[0]] + errors) + "\n")
+        if broken:
+            sys.stderr.write("the session holds bytes that are not text, so an event may be hidden; answer discarded\n")
         if other:
             sys.stderr.write(f"the session holds more than messages: {sorted(set(other))}; answer discarded\n")
         elif code is None:

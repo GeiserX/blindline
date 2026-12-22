@@ -4,7 +4,7 @@
   python evidence/pherc0211/score.py C        (or G; reads evidence/keys, votes and specs)
 
 The packs must first pass their own gates. A card whose pack gave no reading counts as NO READING, never as quiet.
-Exit code: 0 when both bars pass, 1 when one fails, 2 when there is no reading.
+Exit code: 0 when both bars pass, 1 when one fails or the first part misses known text, 2 when there is no reading.
 """
 import json
 import math
@@ -48,11 +48,15 @@ def main(judge):
     rows = []
     for part in ("pilot", "main"):
         if not os.path.exists(os.path.join(E, "votes", f"0211-{part}-{judge}.jsonl")):
-            print(part, "not run")
-            continue
+            print(f"0211-{part}: no votes. The rule needs both parts.\n\nNO READING")
+            return 2
         r, status = pack_rows(part, judge)
         print(f"0211-{part}: {status}")
         rows += r
+        missed = [a for a, _, s in r if a in ("v9_a", "v9_f") and s != "CALLED"]
+        if part == "pilot" and status == "VALID" and missed:
+            print(f"\nSTOP: the first part missed known text: {missed}. The main part does not count for this judge.")
+            return 1
     print("\n| Group | Cards | CALLED | UNDECIDED | QUIET | No reading |\n|---|---|---|---|---|---|")
     n = {}
     for g in dict.fromkeys(group.values()):

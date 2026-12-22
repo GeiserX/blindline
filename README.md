@@ -15,8 +15,7 @@ ones. One page shows the result and how far to trust that check on the day.
 ## Install
 
 ```sh
-pip install -U pip           # editable installs need pip 21.3 or newer
-pip install -e .             # Python 3.9+, numpy, pillow, tifffile, zarr
+pip install -U pip && pip install -e .     # Python 3.9+; needs pip 21.3 or newer
 pip install -e ".[test]" && pytest
 ```
 
@@ -43,7 +42,7 @@ blindline scan map.tif --other-face map_reversed.tif --known known.json --pixel-
 - `known.json` names your known-line maps with at least one green card, in the spec format of
   [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
 - The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below
-  the cut. **Those were not judged, so they are not blank.** Raise `--top` to judge more.
+  the cut. **Those were not judged, so they are not blank.** To judge more, raise `--top` and give a new `--out` folder.
 - The same command again resumes a stopped scan. `--prepare-only` asks no model.
 - `--line-find CLONE` also ranks with line_find, from your clone of
   [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and
@@ -83,10 +82,11 @@ oblique cuts: surfaces that cross the sheets at an angle, so no sheet stays on t
 | Claude `claude-opus-5-6` | 11 of 11 | **2 of 65** (1 of 50 cuts, 1 of 9 other faces, 0 of 6 shuffles), 1 more undecided | both bars passed |
 | Gemini `gemini-4-neon-medium` | 11 of 11 | 0 of 65 | both bars passed |
 
-- The 11 text cards are views of one written area, and that text is strong. This does not show that faint text is found.
+- The 11 text cards are views of one written area, and that text is strong. Fainter text can be missed: winding w033 shows part
+  of the same text (measured after the votes), and both judges left it undecided.
 - The judge sees the map, not the scroll. On the map that the ink9um model makes of the same prize text, neither judge called it.
-- `blindline scan` on five windings around the prize: ScrollRank put prize windows at places 2 to 6 of 56, and line_find put
-  the prize line first of 30. Claude called the prize window, and also the same wrong other face as above.
+- `blindline scan` ranked five windings around the prize. ScrollRank put the windows on prize winding w034 at places 2 to 6 and
+  16 of 56. line_find put the prize line first of 30. Claude called w034, and also the same wrong other face as above.
 
 ### First check: three scrolls with known lines
 

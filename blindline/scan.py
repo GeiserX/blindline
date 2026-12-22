@@ -210,11 +210,10 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
     rows = {r["name"]: r for r in res["cards"]}
     wpx = scan["window_px"]
     first = {r["card"]: r for r in scan["ranked"] if r["status"] == "judged"}
-    verdict = {c["name"]: rows[c["name"]]["verdict"] if c["name"] in rows else "TOO LITTLE SURFACE"
-               for c in scan["cards"]}
+    verdict = {c["name"]: rows[c["name"]]["verdict"] for c in scan["cards"]}
     called = [c for c in scan["cards"] if verdict[c["name"]] == "CALLED"]
     if res["status"] == "VALID":
-        head = (f"<b>Pack VALID.</b> The judge called every known line and stayed quiet on every control. It called "
+        head = (f"<b>Pack VALID.</b> The judge called every known line that is a gate and stayed quiet on every gate control. It called "
                 f"{len(called)} of the {len(scan['cards'])} windows it saw.")
     else:
         head = (f"<b>Pack {e(res['status'])}: no reading.</b> The controls did not hold or answers are missing, so this "
@@ -222,7 +221,8 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
     p = [f"<!doctype html><meta charset=utf-8><title>blindline scan</title><style>{CSS}</style><h1>blindline scan</h1>",
          f"<p class=b>{head}</p>",
          f"<p class=b><b>{n['not judged']} of the {len(scan['ranked'])} ranked windows were not judged.</b> "
-         f"{'They ranked below the cut' if n['not judged'] else 'None ranked below the cut'} ({scan['top']} cards). "
+         f"{'They ranked below the cut, or their card had too little surface' if n['not judged'] else 'None ranked below the cut'} "
+         f"({scan['top']} cards). "
          f"{n['covered']} more lie inside a judged card. A window that was not judged is not "
          "blank: nobody looked at it. The ranker can also place writing below the cut. "
          f"ScrollRank used windows of {scan['ranker_window_mm']:g} mm.</p>",
@@ -231,7 +231,7 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
          f"<th>Yes per state, of {res['k']}</tr>"]
     for c in scan["cards"]:
         r, v = first[c["name"]], verdict[c["name"]]
-        yes = rows[c["name"]]["yes"] if c["name"] in rows else "-"
+        yes = rows[c["name"]]["yes"]
         p.append(f"<tr><td>{c['name']}<td class='{v}'>{v}<td>{'MAP' if c['map'] == 'face' else 'other face'}<td>{r['rank']}"
                  f"<td>{r['ranker']}, {r['score']}<td>{c['yx'][0]}, {c['yx'][1]}<td>{yes}</tr>")
     p.append("</table><h2>Controls</h2><table><tr><th>Card<th>Role<th>Verdict<th>Yes per state</tr>")
@@ -256,8 +256,12 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
 
 # ------------------------------------------------------------------ the whole scan
 
-def _file_sha(p: str) -> str:
-    return P.sha256_file(p) if os.path.isfile(p) else os.path.abspath(p)
+def _map_sha(m) -> str:
+    """Hash of what was loaded, so that a Zarr folder changed in place counts as another map."""
+    h = hashlib.sha256(json.dumps([list(m.values.shape), [int(v) for v in m.origin]]).encode())
+    for a in (np.where(m.valid, m.values, 0).astype("<f4"), m.valid.astype(np.uint8)):
+        h.update(np.ascontiguousarray(a).tobytes())
+    return h.hexdigest()
 
 
 def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, backend, k: int, workers: int = 4,
@@ -268,9 +272,9 @@ def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, 
     paths = {"face": face, "other": other}
     with open(known_path) as f:
         known = json.load(f)
-    inputs = hashlib.sha256(json.dumps([_file_sha(face), _file_sha(other), known, um, top, bool(line_find)],
-                                       sort_keys=True).encode()).hexdigest()
     maps = {f: load_map(p) for f, p in paths.items()}
+    inputs = hashlib.sha256(json.dumps([_map_sha(maps["face"]), _map_sha(maps["other"]), known, um, top, bool(line_find)],
+                                       sort_keys=True).encode()).hexdigest()
     wpx = C.window_px(um)
     state, pack, key = (os.path.join(out, n) for n in ("scan.json", "pack", "key"))
     if os.path.exists(state):
@@ -294,6 +298,12 @@ def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, 
         cards = choose(ranked, maps, wpx, top)
         spec = build_spec(known, os.path.dirname(os.path.abspath(known_path)), paths, um, cards)
         P.build(spec, pack, key)
+        with open(os.path.join(key, "key.json")) as f:
+            void = {v["name"] for v in json.load(f)["void"]}      # the pack left these out: too little mapped surface
+        cards = [c for c in cards if c["name"] not in void]
+        for r in ranked:
+            if r["card"] in void:
+                r["status"], r["card"] = "not judged", None
         sc = {"inputs": inputs, "paths": paths, "pixel_um": um, "top": top, "window_px": list(wpx), "ranker_window_mm": win,
               "cards": cards, "ranked": ranked}
         with open(state, "w") as f:

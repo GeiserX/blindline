@@ -31,12 +31,12 @@ class Vol:
     def load(s,pts,pad=2):
         """dense block bounding index table for the chunks near pts (N,3 zyx)"""
         k=set()
-        q=np.unique(np.concatenate([(pts+d)//np.array(s.c) for d in (-pad,pad)]).astype(np.int32),axis=0)
+        q=np.concatenate([np.unique(((pts[i:i+1000000]+d)//np.array(s.c)).astype(np.int32),axis=0) for i in range(0,len(pts),1000000) for d in (-pad,pad)]); q=np.unique(q,axis=0)
         return [tuple(int(v) for v in r) for r in q if (r>=0).all() and all(r[i]*s.c[i]<s.shape[i] for i in range(3))]
 def sample(vol,P,N,offs,workers=48,nearest=False):
     """P,N (H,W,3) zyx; -> uint8 (len(offs),H,W), trilinear"""
     H,W=P.shape[:2]; ok=np.isfinite(P).all(-1)&np.isfinite(N).all(-1); p=P[ok].astype(np.float32); n=N[ok].astype(np.float32)
-    ends=np.concatenate([(p+n*o)[::3] for o in (offs[0],offs[len(offs)//2],offs[-1])]); keys=vol.load(ends,6)
+    ends=np.concatenate([p+n*o for o in (offs[0],offs[len(offs)//2],offs[-1])]); keys=vol.load(ends,6)
     idx={}; data=[np.zeros(vol.c,np.uint8)]
     with cf.ThreadPoolExecutor(workers) as ex:
         for k,a in zip(keys,ex.map(vol.get,keys)):

@@ -6,8 +6,9 @@ after that are at the end.
 
 ## The table
 
-The test has 10 text windows and 21 windows that should stay quiet: other faces, blank strips, and the back of the known
-lines. "Shuffled" counts copies of the three known lines with their phases or blocks shuffled. AUC says how well the score
+The test has 10 text windows of the grid check and 21 windows that should stay quiet. The grid check gives 14 other-face
+windows and 2 windows without label pixels. The validation pack gives the backs of the 3 known lines and 2 more windows without
+label pixels. The 2 partial windows of the grid check are left out, because they hold a trace of labelled ink. "Shuffled" counts copies of the three known lines with their phases or blocks shuffled. AUC says how well the score
 separates text from the 21 quiet windows (0.5 is chance, 1.0 is perfect). blindline gives a verdict and no score, so it has no AUC.
 
 | Tool | Text found, of 10 | False alarms, of 21 | Shuffled called | AUC | Time per window |

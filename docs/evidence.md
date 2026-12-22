@@ -36,9 +36,20 @@ Both judges pass both bars: at least 9 of 11 text cards with each surface called
 - **Detection was the easy half.** The 11 text cards are views of one written area, and the ink is strong in this map.
 - **The judge depends on the ink map.** The prize text was called in the maps of Argus V3, Reader v3 and Reader v4. It was not
   called in the ink9um map.
-- **No new writing.** The rule lists the contents of w032, w033, w035 and w036 as unknown. After the votes we measured where the
-  prize surface lies. Its left part is on w034, and its right third is nearest to w032. So the CALLED card of w032 shows the
-  prize text again. The other windings are about one sheet from it, and we claim nothing about them.
+- **No new writing, and one miss.** The rule lists the contents of w032, w033, w035 and w036 as unknown. After the votes we
+  compared the winner's map with our map of each winding at the same 3D points
+  ([same_text.py](../evidence/pherc0211/same_text.py)). The prize surface runs between the fitted windings, and four of them show its text:
+
+| Winding | Part of the prize surface | r, reading face | r, other face | Largest r of 24 shifted copies | Claude | Gemini |
+|---|---|---|---|---|---|---|
+| w034 | left | 0.77 | -0.08 | -0.05 | CALLED | CALLED |
+| w032 | right | 0.82 | -0.07 | 0.11 | CALLED | CALLED |
+| w035 | left | 0.68 | -0.09 | 0.10 | CALLED | UNDECIDED |
+| w033 | left / right | 0.74 / 0.58 | -0.02 / -0.11 | 0.04 / 0.08 | UNDECIDED | UNDECIDED |
+| w036 | too few shared points | | | | QUIET | QUIET |
+
+  So the calls on w032 and w035 are the prize text again. On w033 both judges left a map with prize text undecided. These cards
+  carry no bar, and we made this table after we knew the votes.
 
 ### `blindline scan` on the same scroll
 
@@ -47,7 +58,7 @@ The ranking was done before the main votes, and the judging after they were push
 
 | Ranker | Windows ranked | Places of the prize windows on w034 | First place |
 |---|---|---|---|
-| ScrollRank | 56 | 2, 3, 4, 5, 6 and 16 | w033, one sheet from the prize surface |
+| ScrollRank | 56 | 2, 3, 4, 5, 6 and 16 | w033, which shows the same text |
 | line_find | 30 | 1 | the prize line |
 
 A winding is smaller than one card, so each scan had two cards, one for each face, and nothing fell below the cut. All five
@@ -57,9 +68,9 @@ windows on a large map.
 | Winding | Reading face | Other face |
 |---|---|---|
 | w032 | CALLED (part of the prize text) | **CALLED, wrong** (the same card as `w032rev`) |
-| w033 | UNDECIDED | QUIET |
+| w033 | UNDECIDED (part of the prize text) | QUIET |
 | w034 | CALLED (the prize text) | QUIET |
-| w035 | CALLED (contents unknown) | QUIET |
+| w035 | CALLED (part of the prize text) | QUIET |
 | w036 | QUIET | QUIET |
 
 ![The page that the scan writes for winding w034](img/scan_w034.png)
