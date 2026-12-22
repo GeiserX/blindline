@@ -112,6 +112,7 @@ MUTANTS = [
     ("scan window ignores a narrow face", "blindline/scan.py", ">= 20 else 10.0", ">= 0 else 10.0"),
     ("scan window from the first face only", "blindline/scan.py", "for a in (0, 1)) for m in maps)", "for a in (0, 1)) for m in list(maps)[:1])"),
     ("scan window from one side only", "blindline/scan.py", "for a in (0, 1)) for m in maps)", "for a in (0,)) for m in maps)"),
+    ("scan line_find keeps its author's folder", "blindline/scan.py", 'r"^W = .*$"', 'r"^X = .*$"'),
     ("scan ranker gets no mask", "blindline/scan.py", '"--mask", mask, ', ""),
     ("scan line_find worst first", "blindline/scan.py", "for s, y, x in pts), reverse=True)", "for s, y, x in pts))"),
     ("scan rankers not in turn", "blindline/scan.py", '"ranker_place": i + 1', '"ranker_place": len(out) + 1'),

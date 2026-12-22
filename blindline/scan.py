@@ -17,6 +17,7 @@ import html
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -65,18 +66,34 @@ def rank_scrollrank(m, um: float, work: str, win: float) -> list:
             for w in wins]
 
 
+def _own_copy(repo: str, dst: str) -> str:
+    """line_find reads its helpers and scroll list from a fixed folder on its author's computer. Copy those few files,
+    without the weights, and point the copy at itself. The clone stays as it is. Returns the script."""
+    src = os.path.join(repo, "discovery")
+    files = [os.path.join("fl", "scripts", "line_find.py"), os.path.join("fl", "scrolls.json")]
+    files += [os.path.join("x_glyph", n) for n in sorted(os.listdir(os.path.join(src, "x_glyph"))) if n.endswith(".py")]
+    for rel in files:
+        with open(os.path.join(src, rel)) as f:
+            text = re.sub(r"^W = .*$", lambda _: f"W = {os.path.abspath(dst)!r}", f.read(), flags=re.M)
+        os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True)
+        with open(os.path.join(dst, rel), "w") as f:
+            f.write(text)
+    return os.path.join(dst, files[0])
+
+
 def rank_line_find(m, um: float, work: str, repo: str) -> list:
     """[(score, y, x)]: line centres in canvas pixels, best first. Needs torch and opencv in this Python."""
     os.makedirs(work, exist_ok=True)
     v = m.values[m.valid]
     z = np.where(m.valid, (m.values - v.mean()) / max(float(v.std()), 1e-6), 0).astype(np.float32)
     np.save(os.path.join(work, "z.npy"), z)
-    glyph = os.path.join(repo, "discovery", "x_glyph")
+    script = _own_copy(repo, os.path.join(work, "line_find"))
+    glyph = os.path.join(work, "line_find", "x_glyph")
     out = os.path.join(work, "lines.json")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join([glyph, os.environ.get("PYTHONPATH", "")])}
-    _run([sys.executable, os.path.join(repo, "discovery", "fl", "scripts", "line_find.py"), "--map",
+    _run([sys.executable, script, "--map",
           os.path.join(work, "z.npy"), "--um", str(um), "--device", "cpu", "--glyph",
-          os.path.join(glyph, "models", "gA.pt"), "--out", out], env)
+          os.path.abspath(os.path.join(repo, "discovery", "x_glyph", "models", "gA.pt")), "--out", out], env)
     with open(out) as f:
         cands = json.load(f)["maps"][0]["candidates"]
     pts = [(float(c["score"]), np.mean([p[1] for p in c["poly"]]), np.mean([p[0] for p in c["poly"]])) for c in cands]

@@ -143,10 +143,16 @@ def test_choose_covers_only_the_middle_of_a_card_on_the_same_face():
 def test_line_find_is_run_from_the_users_clone(tmp_path):
     repo = tmp_path / "clone"
     (repo / "discovery" / "fl" / "scripts").mkdir(parents=True)
+    glyph = repo / "discovery" / "x_glyph"
+    (glyph / "models").mkdir(parents=True)
+    (glyph / "models" / "gA.pt").write_text("weights")
+    (repo / "discovery" / "fl" / "scrolls.json").write_text("{}")
+    helper = "import json\nW = '/home/author/work'\nSCROLLS = json.load(open(f'{W}/fl/scrolls.json'))\n"
+    (glyph / "common.py").write_text(helper)
     (repo / "discovery" / "fl" / "scripts" / "line_find.py").write_text(
-        "import json, os, sys\nimport numpy as np\na = sys.argv\nz = np.load(a[a.index('--map') + 1])\n"
+        "import json, os, sys\nW = '/home/author/work'\nsys.path.insert(0, f'{W}/x_glyph')\nimport common\nimport numpy as np\na = sys.argv\nz = np.load(a[a.index('--map') + 1])\n"
         "assert abs(z[z != 0].mean()) < 1e-3 and z[0, 0] == 0 and 'x_glyph' in os.environ['PYTHONPATH']\n"
-        "assert a[a.index('--glyph') + 1].endswith('gA.pt')\n"
+        "assert open(a[a.index('--glyph') + 1]).read() == 'weights'\n"
         "c = [dict(score=1, poly=[[0, 0], [10, 0], [10, 4], [0, 4]]), dict(score=5, poly=[[20, 20], [40, 20], [40, 24], [20, 24]])]\n"
         "json.dump(dict(maps=[dict(candidates=c)]), open(a[a.index('--out') + 1], 'w'))\n")
     v = np.random.default_rng(0).random((50, 60)).astype(np.float32)
@@ -154,6 +160,8 @@ def test_line_find_is_run_from_the_users_clone(tmp_path):
     ok[0] = False
     got = N.rank_line_find(InkMap(v, ok, (100, 200)), 9.362, str(tmp_path / "w"), str(repo))
     assert got == [(5.0, 122.0, 230.0), (1.0, 102.0, 205.0)]
+    assert (glyph / "common.py").read_text() == helper  # the clone is untouched, and its weights are not copied
+    assert not list((tmp_path / "w").rglob("*.pt"))
 
 
 def test_maps_of_two_voxel_sizes_show_the_same_millimetres(tmp_path):
