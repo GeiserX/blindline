@@ -126,8 +126,8 @@ The brackets hold exact 95% intervals. PHerc0211 and PHerc0139 have one card per
   direction check, the other face of w029 agreed with the labels of the reading face more than on any other surface (AUC 0.626). So ink from the reading face can show through here. The labels
   cover only 5% of this card, so we cannot confirm it.
 - **The undecided cards.** On PHerc0211, Claude left `0211_19` undecided on the Argus map (2 yes of 12) and `0211_01` on the Studio map (2 of 12).
-- **Known text was the easy half.** We chose five of the nine windows for their high share of ink labels, and two of the three scrolls were in the training of
-  the ink model.
+- **Known text was the easy half.** We chose five of the nine windows for their high share of ink labels. The ink model trained on
+  two of the three scrolls.
 - **What we keep back.** For the cards on w047 to w094 we publish positions, votes and counts, but no image and no note. The contents of these windings are
   outside this test. The notes on all other cards are in `evidence/votes/*.notes.jsonl`.
 
