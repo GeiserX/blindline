@@ -152,6 +152,8 @@ MUTANTS = [
     ('flat score 19: hits >= 2 else', 'evidence/flat/score.py', 'hits >= 2 else', 'hits >= 1 else'),
     ('flat score 20: < a / 2', 'evidence/flat/score.py', '< a / 2', '< a'),
     ('flat score 21: for s in counted for n', 'evidence/flat/score.py', 'for s in counted for n', 'for s in scrolls for n'),
+    ('flat draw: only one window of an old surface held', 'evidence/flat/draw.py', 'else [[None, None]]):', 'else [[0, 0]]):'),
+    ('flat score: cards counted as surfaces', 'evidence/flat/score.py', 'surf.setdefault((group[n]["scroll"], group[n]["surface"]), [])', 'surf.setdefault(n, [])'),
     ('flat maps: unread face allowed', 'evidence/flat/make_maps.py', 'and face != "other face":', 'and False:'),
     ('flat specs: other margin', 'evidence/flat/make_specs.py', 'MARGIN = 128 ', 'MARGIN = 120 '),
     ('flat specs: text as blank', 'evidence/flat/make_specs.py', '"truth": "text" if kind == "text" else "blank"', '"truth": "blank"'),

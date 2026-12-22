@@ -90,7 +90,7 @@ A seeded draw chose 72 windows on three scrolls with published text, under a rul
 | PHerc0211, in no training list of the ink model | 0 of 24, 1 more undecided | 0 of 24 |
 | PHerc1667 and PHerc0139, used to train the ink model | 1 of 48 | 0 of 48 |
 | **All 72** (bar: at most 3), exact 95% interval | **1, passed** (0.04% to 7.5%) | **0, passed** (0% to 5.0%) |
-| Second row, no bar: the same 24 PHerc0211 windows on maps of the Studio ink model | 0 of 24, 1 more undecided | 0 of 24 |
+| Second row, no bar: the same 24 PHerc0211 windows on maps of the Studio ink model | 0 of 24 (0% to 14.2%), 1 more undecided | 0 of 24 (0% to 14.2%) |
 | The 9 older flat cards above, not added to the 72 | 1 of 9 | 0 of 9 |
 
 - Both judges called all 9 windows of known text in the same pack, 3 on each scroll, and none of their 9 other faces.

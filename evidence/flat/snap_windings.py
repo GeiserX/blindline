@@ -1,5 +1,5 @@
 """Snap one fitted winding of PHerc0211 to the sheet and re-grid it. Reads the public surface prediction only: no CT, no ink map."""
-import sys,subprocess,os,json; from render import *
+import sys,subprocess,os,json; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","pherc0211")); from render import *
 w=sys.argv[1]; src=f"band/bandscreen/data/fit_0211/w{w}" if int(w)<47 else f"gaona/meshes/w{w}"; V=Vol(SURF); py=sys.executable
 for d in("snap","iso"): os.makedirs(d,exist_ok=True)
 def prof(d,o):

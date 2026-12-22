@@ -88,16 +88,26 @@ def score(key, group, lines, bars=True):
     for s in scrolls:
         print(row(s + (" (unseen)" if s == UNSEEN else " (seen)"), [v[n][1] for n in of("blank", s)]))
     seen = [v[n][1] for s in scrolls if s != UNSEEN for n in of("blank", s)]
-    print(row("seen scrolls together", seen))
+    if seen:
+        print(row("seen scrolls together", seen))
     allb = of("blank")
     print(row("all", [v[n][1] for n in allb]))
     use = [n for s in counted for n in of("blank", s)]
     print(row("all counted", [v[n][1] for n in use]))
-    surf = {}
-    for n in allb:
-        surf.setdefault(group[n]["surface"], []).append(v[n][1])
-    print(row("surfaces as groups", ["CALLED" if "CALLED" in x else "QUIET" if set(x) == {"QUIET"} else "UNDECIDED" for x in surf.values()]))
-    print(row("other faces of the text windows, no bar", [v[n][1] for n in of("text other face")]))
+
+    def grouped(names):
+        """one verdict per surface: CALLED if any of its cards is called"""
+        surf = {}
+        for n in names:
+            surf.setdefault((group[n]["scroll"], group[n]["surface"]), []).append(v[n][1])
+        return ["CALLED" if "CALLED" in x else "QUIET" if set(x) == {"QUIET"} else "UNDECIDED" for x in surf.values()]
+    for s in scrolls:
+        print(row(f"{s}, surfaces as groups", grouped(of("blank", s))))
+    if seen:
+        print(row("seen scrolls together, surfaces as groups", grouped([n for n in allb if group[n]["scroll"] != UNSEEN])))
+    print(row("all, surfaces as groups", grouped(allb)))
+    if of("text other face"):
+        print(row("other faces of the text windows, no bar", [v[n][1] for n in of("text other face")]))
     print("\nBlanks not quiet:", [(n, *v[n]) for n in allb if v[n][1] != "QUIET"])
     if UNSEEN not in counted:
         print("\nNO READING on an unseen scroll: no pass is possible")

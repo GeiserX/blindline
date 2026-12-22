@@ -37,7 +37,7 @@ Both judges pass both bars: at least 9 of 11 text cards with each surface called
 | Oblique cut | 50 | 1: 2%, 0.1% to 10.6% | 0: 0% to 7.1% |
 | Shuffled | 6 | 0 | 0 |
 
-  Nine flat blanks are too few for an error rate, so we made a [test with 72 more](#false-calls-on-flat-papyrus). On them alone Claude would not meet the 5% bar. The rule set that bar for all
+  Nine flat blanks are too few for an error rate, so we made a [test with 72 more](#false-calls-on-flat-papyrus). On the original nine cards alone, Claude would not meet the 5% bar. The rule set that bar for all
   blanks together, so the result is a pass with this limit.
 - **No blank card from the reading face of the prize surface.** A card is 1,595 × 5,183 px and the prize surface is 1,740 × 6,020 px. So every
   card on it shows most of the prize text, and it has no window without letters. Its other
@@ -108,12 +108,14 @@ In the figure, "truth blank" means "other face, no text known".
 | PHerc1667: the ink model trained on it | 1 of 24 (0.1% to 21.1%) | 0 | 0 of 24 (0% to 14.2%) | 0 |
 | The two trained scrolls together | 1 of 48 (0.1% to 11.1%) | 0 | 0 of 48 (0% to 7.4%) | 0 |
 | **All 72** | **1 of 72 (0.04% to 7.5%)** | 1 | **0 of 72 (0% to 5.0%)** | 0 |
-| All 72, cards of one surface as one group | 1 of 61 (0.04% to 8.8%) | 1 | 0 of 61 (0% to 5.9%) | 0 |
+| PHerc1667, cards of one surface as one group | 1 of 13 (0.2% to 36.0%) | 0 | 0 of 13 (0% to 24.7%) | 0 |
+| The two trained scrolls, the same way | 1 of 37 (0.1% to 14.2%) | 0 | 0 of 37 (0% to 9.5%) | 0 |
+| All 72, the same way | 1 of 61 (0.04% to 8.8%) | 1 | 0 of 61 (0% to 5.9%) | 0 |
 | Other faces of the 9 known-text windows, no bar | 0 of 9 | 0 | 0 of 9 | 0 |
 | Second row, no bar: the 24 PHerc0211 windows on Studio maps | 0 of 24 (0% to 14.2%) | 1 | 0 of 24 (0% to 14.2%) | 0 |
 | The 9 older flat cards, never added | 1 of 9 | 0 | 0 of 9 | 0 |
 
-The brackets hold exact 95% intervals.
+The brackets hold exact 95% intervals. PHerc0211 and PHerc0139 have one card per surface, so grouping changes nothing there.
 
 - **Both judges pass both bars:** at most 3 of 72, and at most 1 of 24 on PHerc0211. Every gate held. Both judges called 3 of 3 known-text windows on each
   scroll, and 3 of 3 again on the Studio maps, so all blanks count.

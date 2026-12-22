@@ -170,3 +170,21 @@ def test_specs_hold_the_cards_of_the_rule():
     kinds = [v["kind"] for v in b["flat"][1].values()]
     assert (kinds.count("text"), kinds.count("text other face"), kinds.count("blank")) == (9, 9, 72)
     assert {v["scroll"] for v in b["flat-second"][1].values()} == {"PHerc0211"}
+
+
+def test_an_old_surface_without_a_cell_list_is_held_whole(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "SCROLLS", {"PHercX": {"floor": 0.7, "cards": 6, "per_surface": 2, "best_row": False}})
+    np.savez(tmp_path / "PHercX__s0.npz", **sheet(0))
+    np.savez(tmp_path / "reserved__old.npz", **sheet(0))
+    f = str(tmp_path / "c.json")
+    D.main(["candidates", str(tmp_path), f])
+    assert D.draw(str(tmp_path), f)["cards"] == []
+
+
+def test_surfaces_as_groups_per_scroll(capsys):
+    s = [x for x in SC if x != S.UNSEEN][0]
+    out = run(capsys, called(s, 2))[1]        # two cards of one surface
+    assert f"| {s}, surfaces as groups | 12 | 1 |" in out
+    assert f"| {S.UNSEEN}, surfaces as groups | 12 | 0 |" in out
+    assert f"| all, surfaces as groups | {12 * len(SC)} | 1 |" in out
+    assert "| 0 | 0 | 0 | 0 |" not in run(capsys, scrolls=(S.UNSEEN,), bars=False)[1]

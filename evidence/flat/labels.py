@@ -11,7 +11,7 @@ def lab2(p,lv):
             if a!=2**64-1: o[j*c:(j+1)*c,i*c:(i+1)*c]=np.frombuffer(k.decode(b[a:a+n]),np.uint8).reshape(c,c)
     return o[:H,:W]
 def ls(p):
-    t=requests.get(B,params={"list-type":"2","delimiter":"/","prefix":p},timeout=60).text; return re.findall(r"<CommonPrefixes><Prefix>([^<]+)",t)
+    t=listing(p); return re.findall(r"<CommonPrefixes><Prefix>([^<]+)",t)
 def main():
     CFG={"PHerc1667":("2.399um","20251217075048",2,9.596),"PHerc0139":("9.362um","20250728140407",0,9.362)}
     out=[]

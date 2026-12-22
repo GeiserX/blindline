@@ -5,7 +5,7 @@
   python draw.py draw GEO_DIR candidates.json cards.json      the seed is the SHA-256 of candidates.json
 
 GEO_DIR holds one <scroll>__<surface>.npz per surface: valid (cells with papyrus), xyz (cell centres in um), um (pixel size) and step
-(pixels per cell). reserved__<name>.npz (xyz, or xyz with yx and surface) holds papyrus that no card may show again.
+(pixels per cell). reserved__<name>.npz holds papyrus that no card may show again: the windows in its cells, or the whole surface if it has none.
 """
 import glob
 import hashlib
@@ -79,10 +79,12 @@ def candidates(geo):
     return rows
 
 
-def patch(s, y, x):
-    """points and unit normals of the valid cells of a window"""
-    h, w = cells(s)
-    a, b, c, d = max(0, y), y + h, max(0, x), x + w
+def patch(s, y=None, x=None):
+    """points and unit normals of the valid cells of a window, or of the whole surface"""
+    a, b, c, d = 0, None, 0, None
+    if y is not None:
+        h, w = cells(s)
+        a, b, c, d = max(0, y), y + h, max(0, x), x + w
     with np.errstate(invalid="ignore", divide="ignore"):
         n = np.cross(np.gradient(s["xyz"], axis=1), np.gradient(s["xyz"], axis=0))
         n /= np.linalg.norm(n, axis=-1, keepdims=True)
@@ -116,7 +118,7 @@ def draw(geo, cand_file):
         z = np.load(f)
         s = {"valid": z["valid"].astype(bool), "xyz": z["xyz"].astype(np.float64), "um": float(z["um"]), "step": int(z["step"])}
         p, n, c = [], [], 0
-        for y, x in (z["cells"].tolist() if "cells" in z else [[0, 0]]):
+        for y, x in (z["cells"].tolist() if "cells" in z else [[None, None]]):
             a, b, c = patch(s, y, x)
             p.append(a), n.append(b)
         held[os.path.basename(f)[10:-4]] = (np.concatenate(p), np.concatenate(n), c)

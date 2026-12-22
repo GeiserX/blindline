@@ -40,8 +40,8 @@ jobs:
       - run: python evidence/pherc0211/score.py C
       - run: python evidence/pherc0211/score.py G
       - run: python evidence/pherc0211/scan_ranks.py
+      - run: for w in 032 033 034 035 036; do python evidence/recount.py evidence/scan-0211/w$w.key.json evidence/scan-0211/w$w.votes.jsonl 3 || exit 1; done
       - run: python evidence/flat/score.py evidence/keys/flat.key.json evidence/specs/flat.groups.json evidence/votes/flat-C.jsonl
       - run: python evidence/flat/score.py evidence/keys/flat.key.json evidence/specs/flat.groups.json evidence/votes/flat-G.jsonl
       - run: python evidence/flat/score.py evidence/keys/flat-second.key.json evidence/specs/flat-second.groups.json evidence/votes/flat-second-C.jsonl --no-bar
       - run: python evidence/flat/score.py evidence/keys/flat-second.key.json evidence/specs/flat-second.groups.json evidence/votes/flat-second-G.jsonl --no-bar
-      - run: for w in 032 033 034 035 036; do python evidence/recount.py evidence/scan-0211/w$w.key.json evidence/scan-0211/w$w.votes.jsonl 3 || exit 1; done

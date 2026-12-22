@@ -38,6 +38,11 @@ FROZEN_FILES = {
     "evidence/specs/flat.groups.json": "070e9ac7dc6b4459dec34585e4fd548acf7c007e94b8adc78212870588f7dd95",
     "evidence/specs/flat-second.spec.json": "eb9fa2a0aa38e9068abcfb728f32d9fe301264bb84abda70c405796ae1aeaec8",
     "evidence/specs/flat-second.groups.json": "38ded1327ad30517873232467434159a0fee39467dabb24056f6167737783453",
+    # each vote file belongs to one judge, so a file cannot stand in for another
+    "evidence/votes/flat-C.jsonl": "7b40b3a6cce24a30662eaee94e893106f013e00b2c0a7bd911fa99bce6aa91bc",
+    "evidence/votes/flat-G.jsonl": "0c982cd4f406ccd99293440dcfa9a02c1e10b10a543472cae345da49db5b575f",
+    "evidence/votes/flat-second-C.jsonl": "db022ebf720239952ce71d18048f3a2e810087b1d7bb8dc06c2e85d72d2193bd",
+    "evidence/votes/flat-second-G.jsonl": "d687f897bc57227e5646728b3eda43b77416a2d3a32058cf5b373cb21a6afc5b",
     "evidence/specs/0211-pilot.spec.json": "70040f037b60aef373f65934e7377125d6fefef2db08975f038e366f5f88ca3c",
     "evidence/specs/0211-main.spec.json": "eeb87b75642537a4508abf771bc691b3e0e6b4649d16d53b7e98c6e7bf7ce9fd",
     "evidence/specs/search.truth.json": "e8094ada8538f5cea6e9ae1290d58c491a9dfa19d83f49b4f7adc080bcddc7fc",

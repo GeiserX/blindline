@@ -22,6 +22,7 @@ def jobs(cards, text, kind):
 
 def layers_of(job, volumes, n):
     """(n layers, H, W) in the order the model reads them. The reading face is forward: along the normal."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pherc0211"))
     import render as R
     from direction import vol17
     from ink import Z

@@ -83,3 +83,9 @@
 - **2026-12-22, correction of a licence.** [RULE-0211.md](RULE-0211.md) says that the fitted windings w047 to w094 are MIT. That is wrong: in
   `armando-gaona/pherc0211-first-letters-free-compute` only the code is MIT, and the meshes are CC BY 4.0, by Armando Gaona de Stefani.
   The rule is frozen, so we correct it here and in the README. No vote, card or score changes.
+- **2026-12-22, after the scores of the flat-blank test: faults found in a review.** No vote, card, bar or verdict changed.
+  - `draw.py` held only one window of each old PHerc0211 surface, not the whole surface. We fixed it and drew again: the 72 cards are the same. The
+    largest overlap of a card with any old surface is 0.07%, and the rule allows 5%.
+  - `score.py` grouped cards by surface only over all 72. The rule asks for this on each scroll too, and it now prints those rows.
+  - `make_maps.py`, `control.py` and `snap_windings.py` need `render.py` from `pherc0211/`. We had run them with a copy beside them. They now find it.
+  - A failed listing of the open data could pass as an empty one. It now stops the run.

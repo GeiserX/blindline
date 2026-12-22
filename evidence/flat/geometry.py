@@ -2,7 +2,7 @@
 import re,json,sys,os,io,tifffile; from ink import *
 WHERE={}
 CFG={"PHerc1667":("2.399um","20251217075048",2,4),"PHerc0139":("9.362um","20250728140407",0,1)}     # voxel, volume, level near 9.4 um, mesh stride
-def ls(p): return re.findall(r"<CommonPrefixes><Prefix>([^<]+)",requests.get(B,params={"list-type":"2","delimiter":"/","prefix":p},timeout=60).text)
+def ls(p): return re.findall(r"<CommonPrefixes><Prefix>([^<]+)",listing(p))
 def one(a):
     sc,s=a; um,vol,L,st=CFG[sc]; u=float(um[:-2]); q=re.search(r"-(w\d+|title)",s.split("/")[2]); n=(q.group(1) if q else "x")+"_"+s.split("/")[2][:14]
     sv=[x for x in ls(s+"surface-volumes/") if x.split("/")[-2].startswith(um) and x.rstrip("/").endswith(vol+".zarr")]; ms=[x for x in ls(s+"mesh/") if x.endswith(f"on-{vol}-{um}.tifxyz/")]

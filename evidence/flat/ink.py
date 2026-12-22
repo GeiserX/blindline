@@ -27,6 +27,8 @@ def get(k):
             r.raise_for_status(); return r.content
         except requests.RequestException: time.sleep(1+a)
     raise RuntimeError("fetch "+k)
+def listing(p):
+    r=requests.get(B,params={"list-type":"2","delimiter":"/","prefix":p},timeout=60); r.raise_for_status(); return r.text
 class Z:
     """a public Zarr v2 level, uint8 zyx"""
     def __init__(s, path):
