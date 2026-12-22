@@ -73,7 +73,7 @@ def readable(text):
 def run(cmd, timeout):
     """(exit code or None on a timeout, stdout, stderr). The whole process group dies with the call."""
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
-                         errors="surrogateescape", start_new_session=True)
+                         encoding="utf-8", errors="surrogateescape", start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out, err
@@ -112,7 +112,7 @@ def main():
     if other or broken or code != 0 or not messages:
         sys.stderr.write("\n".join([readable(err)[0]] + errors) + "\n")
         if broken:
-            sys.stderr.write("the session holds bytes that are not text, so an event may be hidden; answer discarded\n")
+            sys.stderr.write("the session holds bytes that are not text, so an event may be hidden; answer discarded\n" + clean + "\n")
         if other:
             sys.stderr.write(f"the session holds more than messages: {sorted(set(other))}; answer discarded\n")
         elif code is None:

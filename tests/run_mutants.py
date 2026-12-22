@@ -75,6 +75,8 @@ MUTANTS = [
     ("codex failure ignored", "examples/cli_judges/codex_cli.py", "code != 0 or not messages:", "not messages:"),
     ("codex limit message dropped", "examples/cli_judges/codex_cli.py", "errors.append(json.dumps(ev))", "pass"),
     ("codex broken character crashes", "examples/cli_judges/codex_cli.py", 'errors="surrogateescape", ', ""),
+    ("codex reads by the locale", "examples/cli_judges/codex_cli.py", 'encoding="utf-8", errors', "errors"),
+    ("codex broken event not kept", "examples/cli_judges/codex_cli.py", 'answer discarded\\n" + clean + "\\n")', 'answer discarded\\n")'),
     ("codex broken byte hides an event", "examples/cli_judges/codex_cli.py", "if other or broken or code", "if other or code"),
     ("codex timeout past the outer one", "examples/cli_judges/codex_cli.py", "if not 0 < o.timeout <= MAX_TIMEOUT:", "if False:"),
     ("codex warning allowed", "examples/cli_judges/codex_cli.py", '{"agent_message", "reasoning"}', '{"agent_message", "reasoning", "error"}'),

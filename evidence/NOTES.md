@@ -73,10 +73,10 @@
 - **2026-12-22, after the PHerc0211 scores: faults found in a review.** No vote, card, bar or score changed.
   - Our other-face maps of w032 to w036 used the offsets 8 to -7, not the exact reverse 7 to -8. So they are reversed and also
     one voxel off. The other faces of the prize surfaces were exact. `make_maps.py` now uses the exact reverse.
-  - `render.py` looked for the data chunks of every third point only, and so left out a few chunks. We ran the check of all
-    51 cuts again with every chunk, and each widest crossing is the same to 0.001 mm. 9 of the 50 cuts used, and w032, lack 1 or
-    2 of their CT chunks, which can leave a black spot at an edge. On w032 it changed no pixel. While we fitted the five source windings to the surface, 2% to 5%
-    of the chunks were left out. So some points can sit a little off. The script is fixed, and the cards stay as judged.
+  - `render.py` looked for the data chunks of every third point only, and along one diagonal, so it left out a few chunks. We ran
+    all 51 finished cuts again with every chunk. Each widest crossing is the same to 0.001 mm, and no pixel was black for this
+    reason. A few pixels can still have lacked some of their 16 depth layers. While we fitted the five source windings to the
+    surface, 2% to 5% of the chunks were left out, so some points can sit a little off. The script is fixed, and the cards stay as judged.
   - `score.py` could pass a judge on one part alone, or after a first part that missed known text. It now refuses both.
   - `scan` checked a Zarr map by its path only, and counted a card without enough surface as judged. Both are fixed.
   - The Codex adapter now discards a session that holds a broken byte, because the byte can hide a tool call.

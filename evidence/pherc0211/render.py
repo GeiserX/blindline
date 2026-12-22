@@ -31,7 +31,7 @@ class Vol:
     def load(s,pts,pad=2):
         """dense block bounding index table for the chunks near pts (N,3 zyx)"""
         k=set()
-        q=np.concatenate([np.unique(((pts[i:i+1000000]+d)//np.array(s.c)).astype(np.int32),axis=0) for i in range(0,len(pts),1000000) for d in (-pad,pad)]); q=np.unique(q,axis=0)
+        q=np.concatenate([np.unique(((pts[i:i+1000000]+d)//np.array(s.c)).astype(np.int32),axis=0) for i in range(0,len(pts),1000000) for d in np.array(list(np.ndindex(2,2,2)),np.float32)*2*pad-pad]); q=np.unique(q,axis=0)
         return [tuple(int(v) for v in r) for r in q if (r>=0).all() and all(r[i]*s.c[i]<s.shape[i] for i in range(3))]
 def sample(vol,P,N,offs,workers=48,nearest=False):
     """P,N (H,W,3) zyx; -> uint8 (len(offs),H,W), trilinear"""
