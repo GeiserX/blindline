@@ -28,7 +28,21 @@ history has the order: rule, pack hashes, votes, key, scores, for the first part
 
 Both judges pass both bars: at least 9 of 11 text cards with each surface called, and at most 5% of the blank cards called.
 
-- **False calls.** Claude called 2 of 65 blank cards (3%, exact 95% interval 0.4% to 10.7%). Gemini called 0 of 65 (0% to 5.5%).
+- **Each kind of blank says something else.** The cuts cannot show a letter. But they can look unlike a flat sheet, and a judge may
+  reject them for that reason. The other faces keep the texture of a flat sheet. We base no claim on the cuts alone:
+
+| Kind of blank | Cards | Claude called, exact 95% interval | Gemini called, exact 95% interval |
+|---|---|---|---|
+| Other face (flat) | 9 | 1: 11%, 0.3% to 48.2% | 0: 0% to 33.6% |
+| Oblique cut | 50 | 1: 2%, 0.1% to 10.6% | 0: 0% to 7.1% |
+| Shuffled | 6 | 0 | 0 |
+
+  Nine flat blanks are too few for an error rate. On them alone Claude would not meet the 5% bar. The rule set that bar for all
+  blanks together, so the result is a pass with this limit.
+- **No blank card from the reading face of the prize surface.** A card is 1,595 × 5,183 px and the prize surface is 1,740 × 6,020 px. So every
+  card on it shows most of the prize text, and it has no window without letters. Its other
+  face gave three of the nine other-face cards.
+- **False calls over all blanks.** Claude called 2 of 65 blank cards (3%, exact 95% interval 0.4% to 10.7%). Gemini called 0 of 65 (0% to 5.5%).
   The intervals treat the cards as independent. They are not quite: some cuts share a winding, so the true intervals are wider.
 - **The two wrong cards.** `cut64` is a cut with two bright bands of blobs (12 yes of 12). `w032rev` is the other face of w032,
   with grid-like marks at one end (11 of 12). Gemini gave them 0 and 1 yes. A window that both judges call is safer than a
