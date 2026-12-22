@@ -45,7 +45,7 @@ STOP_RE = re.compile(r"\b(401|403|unauthori[sz]ed|invalid api key|permission den
                      re.I)
 
 
-FENCE_RE = re.compile(r"^```(?:json)?[ \t]*\n(.*?)\n?```[ \t]*(?:\n|$)", re.S)
+FENCE_RE = re.compile(r"^(`{3,})(?:json)?[ \t]*\n(.*?)\n?\1`*[ \t]*(?:\n|$)", re.S)
 
 
 def parse_answer(text: str):
@@ -56,7 +56,7 @@ def parse_answer(text: str):
     """
     if not isinstance(text, str):
         return None
-    text = FENCE_RE.sub(lambda m: m.group(1) + "\n", text.strip(), count=1)
+    text = FENCE_RE.sub(lambda m: m.group(2) + "\n", text.strip(), count=1)
     dec, objs, i = json.JSONDecoder(), [], 0
     while i < len(text):
         if text[i].isspace():
@@ -200,8 +200,11 @@ def judge_id(backend: Backend) -> str:
 
 
 def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> None:
-    """Refuse a journal with votes of another pack, or of more than one judge. Lines without these fields (written
-    before the fields existed) are not checked."""
+    """Refuse a journal with votes of another pack, or of more than one judge.
+
+    A line without ``judge`` was written before the field existed, and its backend and model stand in for it. Such a
+    journal can still be scored, but not resumed: nothing in it shows which command gave the votes.
+    """
     judges = {judge} if judge else set()
     if os.path.exists(journal):
         for line in open(journal):
@@ -210,10 +213,9 @@ def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> N
             j = json.loads(line)
             if j.get("pack_sha256", pack_sha256) != pack_sha256:
                 raise ValueError(f"{journal} holds votes of another pack; use a new journal")
-            if j.get("judge"):
-                judges.add(j["judge"])
+            judges.add(j.get("judge") or ("untagged", j.get("backend"), j.get("model")))
     if len(judges) > 1:
-        raise ValueError(f"{journal} holds votes of another judge (backend, model or command); use a new journal")
+        raise ValueError(f"{journal} holds votes of another judge (backend, model or command), or of an unknown one; use a new journal")
 
 
 def answered(journal: str) -> set:

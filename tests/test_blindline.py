@@ -187,14 +187,14 @@ def test_scrollrank_import(tmp_path):
 A = '{"line": true, "confidence": 0.9, "note": "x"}'
 
 
-@pytest.mark.parametrize("text", [A, f"  {A}\n", f"```json\n{A}\n```", f"```\n{A}\n```\n",
+@pytest.mark.parametrize("text", [A, f"  {A}\n", f"```json\n{A}\n```", f"```\n{A}\n```\n", f"````json\n{A}\n````", f"```\n{A}\n````",
                                   A + '\n{"model_used": ["m"]}', f'```json\n{A}\n```\n{{"model_used": ["m"]}}'])
 def test_parse_answer_takes_a_reply_that_is_only_the_answer(text):
     assert J.parse_answer(text) == {"line": True, "confidence": 0.9, "note": "x"}
 
 
 @pytest.mark.parametrize("text", [f"I cannot judge this image. An answer would look like {A}", f"{A} is only an example.",
-                                  f"I cannot see it.\n```json\n{A}\n```", f'{A}\n{{"line": false}}', f'{{"a": 1}} {A}',
+                                  f"I cannot see it.\n```json\n{A}\n```", f"````\n{A}\n```", f'{A}\n{{"line": false}}', f'{{"a": 1}} {A}',
                                   '{"line": "yes"}', '{"a": 1}', "[1]", "no json", "", None])
 def test_parse_answer_voids_anything_else(text):
     assert J.parse_answer(text) is None
@@ -221,11 +221,52 @@ def test_score_refuses_votes_of_two_judges_or_another_pack(example, tmp_path):
     d, _ = example
     sha = json.load(open(d / "pack" / "pack.json"))["pack_sha256"]
     base = {"state": "s0", "card": "c", "pass": 1, "answer": {"line": True}, "pack_sha256": sha, "judge": "a"}
-    for change, msg in (({"judge": "b"}, "another judge"), ({"pack_sha256": "0" * 64}, "another pack")):
+    for change, msg in (({"judge": "b"}, "another judge"), ({"judge": None}, "another judge"),
+                        ({"pack_sha256": "0" * 64}, "another pack")):
         j = tmp_path / "v.jsonl"
         j.write_text("".join(json.dumps(x) + "\n" for x in (base, {**base, **change})))
         with pytest.raises(ValueError, match=msg):
             S.score(str(d / "pack"), str(d / "key" / "key.json"), str(j), 1)
+
+
+def _old_line(**kw):
+    return json.dumps({"state": "s0", "card": "c", "pass": 1, "answer": {"line": True}, "backend": "gemini", **kw}) + "\n"
+
+
+def test_untagged_journal_is_scored_only_with_one_model_and_never_resumed(example, tmp_path):
+    d, _ = example
+    j = tmp_path / "v.jsonl"
+    j.write_text(_old_line(model="a") + _old_line(model="a"))
+    S.score(str(d / "pack"), str(d / "key" / "key.json"), str(j), 1)
+    with pytest.raises(ValueError, match="unknown one"):
+        J.run(str(d / "pack"), str(j), J.make_backend("gemini", "a", None), 1, limit=1, log=lambda *_: None)
+    j.write_text(_old_line(model="a") + _old_line(model="b"))
+    with pytest.raises(ValueError, match="another judge"):
+        S.score(str(d / "pack"), str(d / "key" / "key.json"), str(j), 1)
+
+
+def _recount(rows, tmp_path):
+    root = os.path.dirname(HERE)
+    j = tmp_path / "v.jsonl"
+    j.write_text("".join(json.dumps(x) + "\n" for x in rows))
+    return subprocess.run([sys.executable, os.path.join(root, "evidence", "recount.py"),
+                           os.path.join(root, "evidence", "keys", "validation.key.json"), str(j), "3"],
+                          capture_output=True, text=True)
+
+
+def test_recount_accepts_the_evidence_and_refuses_what_score_refuses(tmp_path):
+    root = os.path.dirname(HERE)
+    rows = [json.loads(x) for x in open(os.path.join(root, "evidence", "votes", "validation-C.jsonl"))]
+    good = _recount(rows, tmp_path)
+    assert good.returncode == 0 and "\nVALID" in good.stdout
+    short = _recount(rows[1:], tmp_path)
+    assert short.returncode == 1 and "INCOMPLETE" in short.stdout
+    flipped = _recount([{**x, "answer": {"line": False}} for x in rows], tmp_path)
+    assert flipped.returncode == 1 and "INVALID" in flipped.stdout
+    mixed = _recount([{**rows[0], "model": "other"}] + rows[1:], tmp_path)
+    assert mixed.returncode == 1 and "more than one judge" in mixed.stderr
+    other = _recount([{**rows[0], "pack_sha256": "0" * 64}] + rows[1:], tmp_path)
+    assert other.returncode == 1 and "another pack" in other.stderr
 
 
 @pytest.mark.parametrize("cls,var", [(J.OpenAI, "OPENAI_API_KEY"), (J.Anthropic, "ANTHROPIC_API_KEY"),
