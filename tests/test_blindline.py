@@ -331,6 +331,82 @@ def test_command_login_error_stops(example, tmp_path):
     assert st["stopped"] and st["missing"] == 24
 
 
+def test_journal_keeps_the_whole_reply(example, tmp_path):
+    d, _ = example
+    note = "x" * 5000
+    out = json.dumps({"line": True, "note": note})
+    for name, tail, answers in (("ok", "", 1), ("bad", "; sys.exit(1)", 0)):
+        script = tmp_path / f"{name}.py"
+        script.write_text(f"import sys; print({out!r}){tail}")
+        jr = str(tmp_path / f"{name}.jsonl")
+        J.run(str(d / "pack"), jr, J.make_backend("command", None, f"{sys.executable} {script}"), k=1, limit=1,
+              log=lambda *a: None)
+        recs = [json.loads(line) for line in open(jr)]
+        assert len(S.votes(jr)) == answers and all(note in r["raw"] for r in recs)
+
+
+# ------------------------------------------------------------------ Codex CLI adapter
+
+ANSWER = '{"line":true,"confidence":0.9,"note":"n"}'
+
+
+def codex_judge(tmp_path, events, code=0, stderr=""):
+    """Run codex_cli.py with a stub in place of codex; the stub writes its arguments to args.json."""
+    stub = tmp_path / "codex_stub.py"
+    stub.write_text("import json, os, sys\n"
+                    f"json.dump([sys.argv[1:], os.listdir(sys.argv[sys.argv.index('-C') + 1])], open({str(tmp_path / 'args.json')!r}, 'w'))\n"
+                    f"sys.stderr.write({stderr!r})\n"
+                    f"print({chr(10).join(json.dumps(e) for e in events)!r})\n"
+                    f"sys.exit({code})\n")
+    (tmp_path / "card.png").write_bytes(b"png")
+    cmd = (f"{sys.executable} {os.path.join(EX, 'cli_judges', 'codex_cli.py')} --model m1 --effort high "
+           f"--codex '{sys.executable} {stub}' {{image}} {{prompt_file}}")
+    return J.make_backend("command", None, cmd).ask(str(tmp_path / "card.png"), "the prompt")
+
+
+def item(kind, stage="completed", **kw):
+    return {"type": f"item.{stage}", "item": {"id": "i", "type": kind, **kw}}
+
+
+def test_codex_adapter_reads_a_clean_session(tmp_path):
+    ans, raw = codex_judge(tmp_path, [{"type": "turn.started"}, item("reasoning", text="r"), item("error", message="w"),
+                                      item("agent_message", text=ANSWER),
+                                      {"type": "turn.completed", "usage": {"output_tokens": 7}}])
+    assert ans["line"] is True
+    last = json.loads(raw.strip().splitlines()[-1])
+    assert last == {"model_asked": "m1", "effort_asked": "high", "model_reported": None, "usage": {"output_tokens": 7}}
+
+
+def test_codex_adapter_sends_the_card_and_turns_the_tools_off(tmp_path):
+    codex_judge(tmp_path, [item("agent_message", text=ANSWER)])
+    args, folder = json.load(open(tmp_path / "args.json"))
+    off = {args[i + 1] for i, a in enumerate(args) if a == "--disable"}
+    assert {"shell_tool", "unified_exec", "view_image", "browser_use", "computer_use", "image_generation"} <= off
+    assert args[args.index("-i") + 1] == str(tmp_path / "card.png") and args[-2:] == ["--", "the prompt"]
+    assert 'model_reasoning_effort="high"' in args and 'web_search="disabled"' in args
+    assert {"--ephemeral", "--ignore-user-config", "--ignore-rules"} <= set(args)
+    assert args[args.index("-m") + 1] == "m1" and args[args.index("-s") + 1] == "read-only" and folder == []
+
+
+@pytest.mark.parametrize("extra", [item("command_execution"), item("command_execution", "started"),
+                                   item("web_search"), item("some_new_tool")])
+def test_codex_adapter_voids_a_reply_after_a_tool_call(tmp_path, extra):
+    ans, raw = codex_judge(tmp_path, [extra, item("agent_message", text=ANSWER)])
+    assert ans is None and "answer discarded" in raw and ANSWER in raw
+
+
+def test_codex_adapter_voids_text_beside_the_answer(tmp_path):
+    ans, raw = codex_judge(tmp_path, [item("agent_message", text="Let me look."), item("agent_message", text=ANSWER)])
+    assert ans is None and "Let me look." in raw
+
+
+def test_codex_adapter_failed_session_is_no_answer_and_a_limit_stops(tmp_path):
+    ans, _ = codex_judge(tmp_path, [item("agent_message", text=ANSWER)], code=1, stderr="stream lost")
+    assert ans is None
+    with pytest.raises(J.Stop):
+        codex_judge(tmp_path, [{"type": "turn.failed", "error": {"message": "You've hit your usage limit"}}], code=1)
+
+
 # ------------------------------------------------------------------ score
 
 def _write_votes(path, key, k, yes_for):

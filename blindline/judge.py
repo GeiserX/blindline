@@ -9,8 +9,8 @@ Backends (the key is read from the environment, never from a file or the command
                 standard output must be the JSON answer and nothing else (see ``parse_answer``). Use it for a local
                 model or an agent CLI.
 
-Every answer goes to a journal (JSON lines). A rerun skips the jobs that already have an answer, so a stopped run can
-be filled. A journal belongs to one pack and one judge: a run refuses a journal with another's votes. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
+Every answer goes to a journal (JSON lines), with the whole raw reply. A rerun skips the jobs that already have an
+answer, so a stopped run can be filled. A journal belongs to one pack and one judge: a run refuses a journal with another's votes. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
 """
 from __future__ import annotations
 
@@ -177,8 +177,8 @@ class Command(Backend):
                 tail = (p.stderr or "")[-400:] + (p.stdout or "")[-400:]
                 if STOP_RE.search(tail):
                     raise Stop(f"exit {p.returncode}: {tail.strip()[-300:]}")
-                return None, f"exit {p.returncode}: {tail.strip()[-300:]}"
-            return parse_answer(text), text[-2000:]
+                return None, f"exit {p.returncode}: {p.stderr or ''}{p.stdout or ''}"
+            return parse_answer(text), text
 
 
 BACKENDS = {"openai": OpenAI, "anthropic": Anthropic, "gemini": Gemini, "command": Command}
@@ -277,7 +277,7 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
             write({"state": s, "card": cid, "pass": p, "attempt": attempt, "answer": ans, "error": err,
                    "backend": backend.name, "model": backend.model, "label": label,
                    "pack_sha256": meta["pack_sha256"], "judge": judge,
-                   "seconds": round(time.time() - t0, 1), "raw_tail": (raw or "")[-300:]})
+                   "seconds": round(time.time() - t0, 1), "raw": raw or ""})
             if ans is not None:
                 with lock:
                     stats["ok"] += 1
