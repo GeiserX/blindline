@@ -1,0 +1,30 @@
+{
+ "tool": "blindline",
+ "card_px": [
+  288,
+  936
+ ],
+ "window_px": [
+  1728,
+  5616
+ ],
+ "states": [
+  "s0",
+  "s1",
+  "s2",
+  "s3"
+ ],
+ "n_cards": 2,
+ "prompt_sha256": "b2aed9faaf38b5ef933aa7e2c0a21142923f72cd0f7228bd34945ff56717e715",
+ "files": {
+  "s0/0e3b5025dfc8.png": "978f017bbed497aa54f662c9ea257c3f4b704a8a1118be61b02edc67c1527b61",
+  "s0/35f003d1a01e.png": "f1906bf71c2cb7c99806344fb065daa1d69889f466d9bead43d1ef6d05682629",
+  "s1/0e3b5025dfc8.png": "617e49e11b680d9995b790ee7d9eb2add03522d98f2bdf1bba131d11a454b852",
+  "s1/35f003d1a01e.png": "648b9dc33b4060bfb2a5022960fbe5b3fade14f3eb7b64fc132da12d46c0e634",
+  "s2/0e3b5025dfc8.png": "40d6171dcc5d90edd56ec672f14f4257b226a17af9350ba928890e307738118c",
+  "s2/35f003d1a01e.png": "81c22fed8bdba4b86a84f2e5a68f9323f82d8bb9cb6b096b2262943a3ef9be78",
+  "s3/0e3b5025dfc8.png": "94b7943a9d80833d1b5f0052fd313ec11bd5d2e8955de464d60be53981af70bf",
+  "s3/35f003d1a01e.png": "025f751a9e9238a1f3b843eb8fd1ebb7720936351ca140a83e33d938ae0326cc"
+ },
+ "pack_sha256": "f422ad81346df873f2c080ac83df51cba5295359da3a2a33c97e65d49f30895b"
+}

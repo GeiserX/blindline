@@ -1,0 +1,344 @@
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from blindline import cards as C
+from blindline import judge as J
+from blindline import pack as P
+from blindline import score as S
+from blindline.mapio import load_map
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+EX = os.path.join(os.path.dirname(HERE), "examples")
+
+
+@pytest.fixture(scope="module")
+def example(tmp_path_factory):
+    d = tmp_path_factory.mktemp("ex")
+    subprocess.run([sys.executable, os.path.join(EX, "synthetic.py"), str(d)], check=True, capture_output=True)
+    spec = json.load(open(d / "spec.json"))
+    P.build(spec, str(d / "pack"), str(d / "key"))
+    return d, spec
+
+
+# ------------------------------------------------------------------ maps
+
+def test_map_rejects_values_outside_0_1(tmp_path):
+    np.save(tmp_path / "m.npy", np.full((10, 10), 3.0, np.float32))
+    with pytest.raises(ValueError, match="0..1"):
+        load_map(str(tmp_path / "m.npy"))
+
+
+def test_map_rejects_3d(tmp_path):
+    np.save(tmp_path / "m.npy", np.zeros((2, 3, 4), np.float32))
+    with pytest.raises(ValueError, match="2D"):
+        load_map(str(tmp_path / "m.npy"))
+
+
+def test_npz_region_sets_origin(tmp_path):
+    np.savez(tmp_path / "m.npz", map=np.zeros((5, 6), np.float16), valid=np.ones((5, 6), bool),
+             region=np.array([10, 15, 20, 26]))
+    m = load_map(str(tmp_path / "m.npz"))
+    assert m.origin == (10, 20)
+
+
+def test_uint8_tif_is_scaled(tmp_path):
+    import tifffile
+    tifffile.imwrite(tmp_path / "m.tif", np.full((4, 4), 255, np.uint8))
+    assert load_map(str(tmp_path / "m.tif")).values.max() == pytest.approx(1.0)
+
+
+def test_zarr_map(tmp_path):
+    import zarr
+    z = zarr.open(str(tmp_path / "m.zarr"), mode="w", shape=(8, 8), dtype="f4")
+    z[:] = 0.5
+    assert load_map(str(tmp_path / "m.zarr")).values.mean() == pytest.approx(0.5)
+
+
+def test_tifxyz_mask(tmp_path):
+    import tifffile
+    x = np.ones((4, 4), np.float32)
+    x[:2] = -1
+    for c in "xyz":
+        tifffile.imwrite(tmp_path / f"{c}.tif", x)
+    np.save(tmp_path / "m.npy", np.full((8, 8), 0.5, np.float32))
+    m = load_map(str(tmp_path / "m.npy"), tifxyz=str(tmp_path))
+    assert not m.valid[:4].any() and m.valid[4:].all()
+
+
+# ------------------------------------------------------------------ cards
+
+def test_rank_match_gives_every_card_the_same_levels():
+    rng = np.random.default_rng(0)
+    levels = np.sort(rng.random(5000) * 255)
+    a = C.u8(C.rank_match(rng.random((40, 50)) * 10, np.ones((40, 50), bool), levels, rng))
+    b = C.u8(C.rank_match(rng.random((40, 50)) * 200 + 50, np.ones((40, 50), bool), levels, rng))
+    assert np.array_equal(np.sort(a.ravel()), np.sort(b.ravel()))
+
+
+def test_cut_outside_map_is_no_data():
+    m = load_map.__globals__["InkMap"](values=np.ones((100, 100), np.float32), valid=np.ones((100, 100), bool),
+                                       origin=(0, 0))
+    img, valid = C.cut(m, 5000, 5000, (1728, 5616))
+    assert not valid.any()
+
+
+def test_shuffles_keep_levels_and_change_pixels():
+    rng = np.random.default_rng(1)
+    img = rng.random(C.CARD) * 255
+    v = np.ones(C.CARD, bool)
+    ph = C.phase_shuffle(img, v, rng)
+    bl = C.block_shuffle(img, v, rng)
+    assert np.allclose(np.sort(ph.ravel()), np.sort(img.ravel()))
+    assert np.allclose(np.sort(bl.ravel()), np.sort(img.ravel()))
+    assert not np.allclose(ph, img) and not np.allclose(bl, img)
+
+
+def test_png_size_is_constant():
+    a = C.png_stored(np.zeros(C.CARD, np.uint8))
+    b = C.png_stored(np.random.default_rng(0).integers(0, 255, C.CARD).astype(np.uint8))
+    assert len(a) == len(b)
+
+
+# ------------------------------------------------------------------ pack
+
+def test_pack_verifies(example):
+    d, _ = example
+    m = P.verify(str(d / "pack"))
+    assert m["n_cards"] == 6 and len(m["files"]) == 24
+
+
+def test_pack_names_hide_cards(example):
+    d, spec = example
+    names = {c["name"] for c in spec["cards"]}
+    for s in C.STATES:
+        for f in os.listdir(d / "pack" / s):
+            assert f[:-4] not in names
+    assert "name" not in open(d / "pack" / "pack.json").read()
+
+
+def test_verify_catches_a_changed_byte(example, tmp_path):
+    import shutil
+    d, _ = example
+    q = tmp_path / "pack"
+    shutil.copytree(d / "pack", q)
+    f = next((q / "s0").iterdir())
+    b = bytearray(f.read_bytes())
+    b[-20] ^= 1
+    f.write_bytes(bytes(b))
+    with pytest.raises(ValueError, match="changed"):
+        P.verify(str(q))
+
+
+def test_verify_catches_an_extra_file(example, tmp_path):
+    import shutil
+    d, _ = example
+    q = tmp_path / "pack"
+    shutil.copytree(d / "pack", q)
+    (q / "s1" / "extra.png").write_bytes(b"x")
+    with pytest.raises(ValueError, match="not in pack.json"):
+        P.verify(str(q))
+
+
+def test_key_inside_pack_is_refused(example, tmp_path):
+    _, spec = example
+    with pytest.raises(ValueError, match="outside"):
+        P.build(spec, str(tmp_path / "p"), str(tmp_path / "p" / "key"))
+
+
+def test_spec_needs_gate_controls(example, tmp_path):
+    _, spec = example
+    s2 = dict(spec, cards=[c for c in spec["cards"] if c["role"] != "red"])
+    with pytest.raises(ValueError, match="gate"):
+        P.build(s2, str(tmp_path / "p"), str(tmp_path / "k"))
+
+
+def test_gate_card_without_surface_is_void(example, tmp_path):
+    _, spec = example
+    s2 = json.loads(json.dumps(spec))
+    s2["cards"][1]["yx"] = [90000, 90000]
+    with pytest.raises(C.Void):
+        P.build(s2, str(tmp_path / "p"), str(tmp_path / "k"))
+
+
+def test_grid_covers_map():
+    m = load_map.__globals__["InkMap"](values=np.zeros((4000, 9000), np.float32),
+                                       valid=np.ones((4000, 9000), bool), origin=(100, 50))
+    g = P.grid_cards(m, "m", (1728, 5616))
+    ys = sorted({c["yx"][0] for c in g})
+    xs = sorted({c["yx"][1] for c in g})
+    assert ys[0] == 100 and ys[-1] + 1728 == 4100 and xs[0] == 50 and xs[-1] + 5616 == 9050
+
+
+def test_scrollrank_import(tmp_path):
+    (tmp_path / "w.json").write_text(json.dumps({"top_windows": [
+        {"y0": 0, "x0": 0, "y1": 2000, "x1": 2000, "score": 0.9},
+        {"y0": 1000, "x0": 5000, "y1": 3000, "x1": 7000, "score": 0.5}]}))
+    c = P.scrollrank_cards(str(tmp_path / "w.json"), "m", (1728, 5616), top=1)
+    assert len(c) == 1 and c[0]["yx"] == [1000 - 864, 1000 - 2808]
+
+
+# ------------------------------------------------------------------ judge
+
+def test_parse_answer():
+    assert J.parse_answer('text {"line": true, "confidence": 0.9, "note": "x"} end') == \
+        {"line": True, "confidence": 0.9, "note": "x"}
+    assert J.parse_answer('{"line": "yes"}') is None
+    assert J.parse_answer('{"a": 1} {"line": false, "confidence": 0, "note": ""}')["line"] is False
+    assert J.parse_answer("no json") is None
+
+
+@pytest.mark.parametrize("cls,var", [(J.OpenAI, "OPENAI_API_KEY"), (J.Anthropic, "ANTHROPIC_API_KEY"),
+                                     (J.Gemini, "GEMINI_API_KEY")])
+def test_api_backends_send_image_and_read_answer(monkeypatch, tmp_path, cls, var):
+    png = tmp_path / "c.png"
+    png.write_bytes(C.png_stored(np.zeros((4, 4), np.uint8)))
+    monkeypatch.setenv(var, "test-key")
+    seen = {}
+    reply = '{"line": true, "confidence": 0.8, "note": "a row"}'
+
+    def fake_post(url, body, headers):
+        seen.update(url=url, body=json.dumps(body), headers=headers)
+        if cls is J.OpenAI:
+            return {"output_text": reply}
+        if cls is J.Anthropic:
+            return {"content": [{"type": "text", "text": reply}]}
+        return {"candidates": [{"content": {"parts": [{"text": reply}]}}]}
+
+    monkeypatch.setattr(J, "_post", fake_post)
+    ans, _ = cls(model="m").ask(str(png), "prompt")
+    assert ans["line"] is True
+    assert "test-key" in json.dumps(seen["headers"]) and "base64" in seen["body"] or "iVBOR" in seen["body"]
+
+
+def test_api_backend_without_key_stops(monkeypatch, tmp_path):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(J.Stop):
+        J.OpenAI(model="m").ask(str(tmp_path / "x.png"), "p")
+
+
+def toy_cmd():
+    return f"{sys.executable} {os.path.join(EX, 'toy_judge.py')} {{image}}"
+
+
+def test_end_to_end_with_toy_judge(example, tmp_path):
+    d, _ = example
+    jr = str(tmp_path / "votes.jsonl")
+    st = J.run(str(d / "pack"), jr, J.make_backend("command", None, toy_cmd()), k=2, workers=4, log=lambda *a: None)
+    assert st["missing"] == 0 and st["failed"] == 0
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), jr, 2)
+    byname = {r["name"]: r for r in res["cards"]}
+    assert res["status"] == "VALID", [(r["name"], r["yes"]) for r in res["cards"]]
+    assert byname["T1"]["verdict"] == "CALLED" and byname["T2"]["verdict"] == "QUIET"
+    # rerun fills nothing
+    st2 = J.run(str(d / "pack"), jr, J.make_backend("command", None, toy_cmd()), k=2, log=lambda *a: None)
+    assert st2["ok"] == 0
+
+
+def test_command_failure_is_logged_not_counted(example, tmp_path):
+    d, _ = example
+    jr = str(tmp_path / "v.jsonl")
+    st = J.run(str(d / "pack"), jr, J.make_backend("command", None, "false"), k=1, log=lambda *a: None)
+    assert st["missing"] == 24 and st["failed"] == 24
+
+
+def test_command_login_error_stops(example, tmp_path):
+    d, _ = example
+    jr = str(tmp_path / "v.jsonl")
+    cmd = f"{sys.executable} -c \"import sys; print('401 Unauthorized'); sys.exit(1)\""
+    st = J.run(str(d / "pack"), jr, J.make_backend("command", None, cmd), k=1, workers=1, log=lambda *a: None)
+    assert st["stopped"] and st["missing"] == 24
+
+
+# ------------------------------------------------------------------ score
+
+def _write_votes(path, key, k, yes_for):
+    with open(path, "w") as f:
+        for c in key["cards"]:
+            for s in C.STATES:
+                for p in range(1, k + 1):
+                    f.write(json.dumps({"state": s, "card": c["id"], "pass": p,
+                                        "answer": {"line": yes_for(c, s, p), "confidence": 1, "note": ""}}) + "\n")
+
+
+def _truth(c, s, p):
+    return c["role"] == "green" or c.get("truth") == "text"
+
+
+def test_score_valid_and_verdicts(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    _write_votes(tmp_path / "v.jsonl", key, 3, _truth)
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    assert res["status"] == "VALID"
+    v = {r["name"]: r["verdict"] for r in res["cards"]}
+    assert v["T1"] == "CALLED" and v["T2"] == "QUIET"
+
+
+def test_target_hit_in_one_state_is_undecided(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    _write_votes(tmp_path / "v.jsonl", key, 3,
+                 lambda c, s, p: c["role"] == "green" or (c["name"] == "T1" and s == "s1"))
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    v = {r["name"]: r["verdict"] for r in res["cards"]}
+    assert res["status"] == "VALID" and v["T1"] == "UNDECIDED"
+
+
+def test_score_red_yes_makes_pack_invalid(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    _write_votes(tmp_path / "v.jsonl", key, 3, lambda c, s, p: _truth(c, s, p) or (c["name"] == "PHASE" and s == "s2"))
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    assert res["status"] == "INVALID"
+    assert all(r["verdict"] == "NO READING" for r in res["cards"] if r["role"] == "target")
+
+
+def test_score_two_stray_red_yes_is_not_quiet_at_k3(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    stray = {("s0", 1), ("s3", 2)}
+    _write_votes(tmp_path / "v.jsonl", key, 3,
+                 lambda c, s, p: _truth(c, s, p) or (c["name"] == "OTHER" and (s, p) in stray))
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    assert res["status"] == "INVALID"
+
+
+def test_score_missed_green_makes_pack_invalid(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    _write_votes(tmp_path / "v.jsonl", key, 3,
+                 lambda c, s, p: _truth(c, s, p) and not (c["name"] == "LINE" and s in ("s1", "s2")))
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    assert res["status"] == "INVALID"
+
+
+def test_score_missing_gate_answer_is_incomplete(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    _write_votes(tmp_path / "v.jsonl", key, 3, _truth)
+    lines = open(tmp_path / "v.jsonl").read().splitlines()
+    gid = [c["id"] for c in key["cards"] if c["name"] == "LINE"][0]
+    lines = [l for l in lines if not (gid in l and '"s1"' in l and '"pass": 3' in l)]
+    (tmp_path / "v.jsonl").write_text("\n".join(lines) + "\n")
+    res = S.score(str(d / "pack"), str(d / "key" / "key.json"), str(tmp_path / "v.jsonl"), 3)
+    assert res["status"] == "INCOMPLETE"
+
+
+def test_score_refuses_foreign_key(example, tmp_path):
+    d, _ = example
+    key = json.load(open(d / "key" / "key.json"))
+    key["pack_sha256"] = "0" * 64
+    (tmp_path / "k.json").write_text(json.dumps(key))
+    _write_votes(tmp_path / "v.jsonl", key, 1, _truth)
+    with pytest.raises(ValueError, match="another pack"):
+        S.score(str(d / "pack"), str(tmp_path / "k.json"), str(tmp_path / "v.jsonl"), 1)
+
+
+def test_bars():
+    assert [S.hit_bar(k) for k in (1, 2, 3, 5)] == [1, 2, 3, 4]
+    assert [S.quiet_max(k) for k in (1, 2, 3, 5)] == [0, 0, 1, 2]

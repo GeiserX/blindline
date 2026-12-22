@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blindline"
+version = "0.1.0"
+description = "Blind vision-model check of ink-map windows from Herculaneum scrolls, with known-line and shuffled controls in every pack"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.22", "pillow>=9", "tifffile>=2022.1", "zarr>=2.12"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+blindline = "blindline.cli:main"
+
+[tool.setuptools]
+packages = ["blindline"]
+
+[tool.setuptools.package-data]
+blindline = ["prompt.txt"]

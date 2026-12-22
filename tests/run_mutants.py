@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Break the code on purpose, one rule at a time, and check that the test suite fails each time.
+
+  python tests/run_mutants.py
+
+Each mutant replaces one exact piece of source text in a temporary copy of the repo. A mutant whose text is not found
+counts as an error (so a refactor cannot silently turn a mutant into a no-op). Exit code 0 only if every mutant is
+caught.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MUTANTS = [
+    ("green bar off", "blindline/score.py", 'r["hits"] >= 3 for r in rows if r["role"] == "green"',
+     'r["hits"] >= 0 for r in rows if r["role"] == "green"'),
+    ("quiet ignores stray yes", "blindline/score.py", 'quiet = hits == 0 and sum(counts) <= qm', 'quiet = hits == 0'),
+    ("red gate off", "blindline/score.py", 'red_ok = all(r["quiet"]', 'red_ok = True or all(r["quiet"]'),
+    ("target needs one state", "blindline/score.py", 'elif r["hits"] >= 2:', 'elif r["hits"] >= 1:'),
+    ("missing answers ignored", "blindline/score.py", "if missing_gate:", "if False:"),
+    ("hit bar lowered", "blindline/score.py", "math.ceil(0.8 * k)", "math.ceil(0.6 * k)"),
+    ("foreign key accepted", "blindline/score.py", 'if key["pack_sha256"] != meta["pack_sha256"]:', "if False:"),
+    ("verify skips hashes", "blindline/pack.py", "if sha256_file(p) != h:", "if False:"),
+    ("verify allows extra files", "blindline/pack.py", "if extra:", "if False:"),
+    ("key may sit in pack", "blindline/pack.py", "if key_dir == pack_dir or key_dir.startswith(pack_dir + os.sep):",
+     "if False:"),
+    ("no gate check in spec", "blindline/pack.py", "raise ValueError(\"spec: a pack needs at least one gate green",
+     "print(\"spec: a pack needs at least one gate green"),
+    ("void gate card kept", "blindline/pack.py", "raise C.Void(f\"gate card", "print(f\"gate card"),
+    ("card name in file name", "blindline/pack.py", "cid = secrets.token_hex(6)\n        while", "cid = c[\"name\"]\n        while"),
+    ("no rank match", "blindline/cards.py", "out[valid] = t[np.minimum(", "out[valid] = img[valid] + 0 * t[np.minimum("),
+    ("block shuffle no-op", "blindline/cards.py", "out[y:y + block, x:x + block] = src[k]", "pass"),
+    ("phase keeps phases", "blindline/cards.py", "ph = np.angle(np.fft.fft2(rng.standard_normal(img.shape)))",
+     "ph = np.angle(np.fft.fft2(np.where(valid, img, 0.0)))"),
+    ("no-data shown", "blindline/cards.py", "valid = d >= 0.5", "valid = d >= -1"),
+    ("png compressed", "blindline/cards.py", "zlib.compress(raw, 0)", "zlib.compress(raw, 9)"),
+    ("range check off", "blindline/mapio.py", "if v.size and (v.min() < -1e-3", "if False and (v.min() < -1e-3"),
+    ("region ignored", "blindline/mapio.py", "origin = (r[0], r[2])", "origin = (0, 0)"),
+    ("tifxyz ignored", "blindline/mapio.py", "ok = ok & tifxyz_valid(tifxyz, v.shape)", "ok = ok"),
+    ("login error not a stop", "blindline/judge.py", "if STOP_RE.search(tail):", "if False:"),
+    ("no answer counted as no", "blindline/judge.py", "if isinstance(obj, dict) and isinstance(obj.get(\"line\"), bool):",
+     "if isinstance(obj, dict):"),
+    ("rerun repeats answered jobs", "blindline/judge.py", "todo = [j for j in jobs if j not in done]", "todo = list(jobs)"),
+    ("missing key not a stop", "blindline/judge.py", 'raise Stop(f"set {var} in the environment")',
+     'return "none"'),
+]
+
+
+def main():
+    caught, failed = 0, []
+    for name, rel, old, new in MUTANTS:
+        with tempfile.TemporaryDirectory(prefix="blindline-mut-") as d:
+            dst = os.path.join(d, "repo")
+            shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.egg-info", ".pytest_cache"))
+            p = os.path.join(dst, rel)
+            src = open(p).read()
+            if src.count(old) != 1:
+                failed.append(f"{name}: text found {src.count(old)} times")
+                continue
+            open(p, "w").write(src.replace(old, new))
+            env = dict(os.environ, PYTHONPATH=dst)
+            r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests"],
+                               cwd=dst, env=env, capture_output=True, text=True)
+            if r.returncode != 0:
+                caught += 1
+                print(f"caught   {name}")
+            else:
+                failed.append(f"{name}: tests still pass")
+                print(f"MISSED   {name}")
+    print(f"{caught} of {len(MUTANTS)} mutants caught")
+    for f in failed:
+        print("  -", f)
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

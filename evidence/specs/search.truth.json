@@ -1,0 +1,254 @@
+[
+ {
+  "name": "s306r_0000",
+  "yx": [
+   0,
+   98
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.654"
+ },
+ {
+  "name": "s306r_0001",
+  "yx": [
+   0,
+   2164
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.951"
+ },
+ {
+  "name": "s306o_0000",
+  "yx": [
+   0,
+   98
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s306o_0001",
+  "yx": [
+   0,
+   2164
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s343r_0000",
+  "yx": [
+   267,
+   0
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.932"
+ },
+ {
+  "name": "s343r_0001",
+  "yx": [
+   267,
+   1104
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.871"
+ },
+ {
+  "name": "s343r_0100",
+  "yx": [
+   486,
+   0
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.814"
+ },
+ {
+  "name": "s343r_0101",
+  "yx": [
+   486,
+   1104
+  ],
+  "truth": "text",
+  "why": "overlap with known window 0.761"
+ },
+ {
+  "name": "s343o_0000",
+  "yx": [
+   267,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s343o_0001",
+  "yx": [
+   267,
+   1104
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s343o_0100",
+  "yx": [
+   486,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s343o_0101",
+  "yx": [
+   486,
+   1104
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058r_0000",
+  "yx": [
+   368,
+   0
+  ],
+  "truth": "blank",
+  "why": "label share 0.0000"
+ },
+ {
+  "name": "s058r_0001",
+  "yx": [
+   368,
+   2568
+  ],
+  "truth": "blank",
+  "why": "label share 0.0000"
+ },
+ {
+  "name": "s058r_0100",
+  "yx": [
+   1232,
+   0
+  ],
+  "truth": "partial",
+  "why": "label share 0.0004"
+ },
+ {
+  "name": "s058r_0101",
+  "yx": [
+   1232,
+   2568
+  ],
+  "truth": "partial",
+  "why": "label share 0.0004"
+ },
+ {
+  "name": "s058r_0200",
+  "yx": [
+   2096,
+   0
+  ],
+  "truth": "text",
+  "why": "label share 0.0754"
+ },
+ {
+  "name": "s058r_0201",
+  "yx": [
+   2096,
+   2568
+  ],
+  "truth": "text",
+  "why": "label share 0.0330"
+ },
+ {
+  "name": "s058r_0300",
+  "yx": [
+   2704,
+   0
+  ],
+  "truth": "text",
+  "why": "label share 0.0978"
+ },
+ {
+  "name": "s058r_0301",
+  "yx": [
+   2704,
+   2568
+  ],
+  "truth": "text",
+  "why": "label share 0.0440"
+ },
+ {
+  "name": "s058o_0000",
+  "yx": [
+   368,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0001",
+  "yx": [
+   368,
+   2568
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0100",
+  "yx": [
+   1232,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0101",
+  "yx": [
+   1232,
+   2568
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0200",
+  "yx": [
+   2096,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0201",
+  "yx": [
+   2096,
+   2568
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0300",
+  "yx": [
+   2704,
+   0
+  ],
+  "truth": "blank",
+  "why": "other face"
+ },
+ {
+  "name": "s058o_0301",
+  "yx": [
+   2704,
+   2568
+  ],
+  "truth": "blank",
+  "why": "other face"
+ }
+]

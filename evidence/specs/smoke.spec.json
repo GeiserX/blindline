@@ -1,0 +1,47 @@
+{
+ "pixel_um": 8.64,
+ "seed": 777,
+ "levels_from": "T306",
+ "maps": {
+  "s306r": {
+   "path": "data/maps/l306__argusrot__fwd.npz"
+  },
+  "s306o": {
+   "path": "data/maps/l306__argusrot__rev.npz"
+  },
+  "s343r": {
+   "path": "data/maps/l343__argusrot__rev.npz"
+  },
+  "s343o": {
+   "path": "data/maps/l343__argusrot__fwd.npz"
+  },
+  "s058r": {
+   "path": "data/maps/w058__argusrot__rev.npz"
+  },
+  "s058o": {
+   "path": "data/maps/w058__argusrot__fwd.npz"
+  }
+ },
+ "cards": [
+  {
+   "name": "T306",
+   "role": "green",
+   "map": "s306r",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "K306",
+   "role": "red",
+   "map": "s306o",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "blank"
+  }
+ ]
+}

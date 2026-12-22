@@ -1,0 +1,206 @@
+{
+ "pixel_um": 8.64,
+ "seed": 20261222,
+ "levels_from": "T306",
+ "maps": {
+  "s306r": {
+   "path": "data/maps/l306__argusrot__fwd.npz"
+  },
+  "s306o": {
+   "path": "data/maps/l306__argusrot__rev.npz"
+  },
+  "s343r": {
+   "path": "data/maps/l343__argusrot__rev.npz"
+  },
+  "s343o": {
+   "path": "data/maps/l343__argusrot__fwd.npz"
+  },
+  "s058r": {
+   "path": "data/maps/w058__argusrot__rev.npz"
+  },
+  "s058o": {
+   "path": "data/maps/w058__argusrot__fwd.npz"
+  }
+ },
+ "cards": [
+  {
+   "name": "T306",
+   "role": "green",
+   "map": "s306r",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "T306q",
+   "role": "green",
+   "gate": false,
+   "map": "s306r",
+   "yx": [
+    -28,
+    3382
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "K306",
+   "role": "red",
+   "map": "s306o",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "P306",
+   "role": "red",
+   "map": "s306r",
+   "yx": [
+    -28,
+    1978
+   ],
+   "transform": "phase",
+   "truth": "blank"
+  },
+  {
+   "name": "B306",
+   "role": "red",
+   "map": "s306r",
+   "yx": [
+    -28,
+    1978
+   ],
+   "transform": "block",
+   "truth": "blank"
+  },
+  {
+   "name": "T343",
+   "role": "green",
+   "map": "s343r",
+   "yx": [
+    267,
+    380
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "T343q",
+   "role": "green",
+   "gate": false,
+   "map": "s343r",
+   "yx": [
+    267,
+    1784
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "K343",
+   "role": "red",
+   "map": "s343o",
+   "yx": [
+    267,
+    380
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "P343",
+   "role": "red",
+   "map": "s343r",
+   "yx": [
+    267,
+    380
+   ],
+   "transform": "phase",
+   "truth": "blank"
+  },
+  {
+   "name": "B343",
+   "role": "red",
+   "map": "s343r",
+   "yx": [
+    267,
+    380
+   ],
+   "transform": "block",
+   "truth": "blank"
+  },
+  {
+   "name": "T058",
+   "role": "green",
+   "map": "s058r",
+   "yx": [
+    2592,
+    -702
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "T058q",
+   "role": "green",
+   "gate": false,
+   "map": "s058r",
+   "yx": [
+    2592,
+    702
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "K058",
+   "role": "red",
+   "map": "s058o",
+   "yx": [
+    2592,
+    -702
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "P058",
+   "role": "red",
+   "map": "s058r",
+   "yx": [
+    2592,
+    -702
+   ],
+   "transform": "phase",
+   "truth": "blank"
+  },
+  {
+   "name": "B058",
+   "role": "red",
+   "map": "s058r",
+   "yx": [
+    2592,
+    -702
+   ],
+   "transform": "block",
+   "truth": "blank"
+  },
+  {
+   "name": "N058",
+   "role": "red",
+   "map": "s058r",
+   "yx": [
+    432,
+    3510
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "N058o",
+   "role": "red",
+   "map": "s058o",
+   "yx": [
+    432,
+    3510
+   ],
+   "truth": "blank"
+  }
+ ]
+}
