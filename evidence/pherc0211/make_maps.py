@@ -16,11 +16,11 @@ KIND=[(.18,"y"),(.36,"x"),(.18,"x"),(.36,"y")]
 def cutjob(name,w,part,i):
     def f():
         g=tifxyz(f"iso/f{w:03d}")[0]; ok=np.isfinite(g).all(-1)
-        # longest run of columns that share a block of >=40 full rows, window centred in its part
+        # longest run of columns that share a block of >=30 full rows, window centred in its part
         need=WW//20+3; best=None
         for x in range(0,ok.shape[1]-need+1,4):
             n=ok[:,x:x+need].all(1).sum()
-            if n>=40: best=(best or [])+[x]
+            if n>=30: best=(best or [])+[x]
         if not best: raise ValueError("no hole-free window")
         x=best[len(best)//2] if part==0 else best[0] if part==1 else best[-1]
         if part==2 and best[-1]-best[0]<need: raise ValueError("no second window")
