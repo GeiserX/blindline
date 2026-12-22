@@ -34,6 +34,8 @@ FROZEN_FILES = {
     "evidence/flat/candidates.json": "a1be03d5898526608cb94ec0f1e2d80baedbeef6caea2c889d2ea83067fb697c",
     "evidence/flat/cards.json": "c447b14e5ea3125770bcacbf3ad91302b21d2c8582f280531a95b25645af4166",
     "evidence/flat/text_windows.json": "d9a25b5dc6d2d7bdd0f680636f2646a8fba80a502592583f3ec2391917204ab7",
+    "evidence/specs/flat.spec.json": "bfc0bd9453de36fe57d77ba3cdcedfa0acab4fc9ff154aa4bf0de3fbdd105e25",
+    "evidence/specs/flat.groups.json": "070e9ac7dc6b4459dec34585e4fd548acf7c007e94b8adc78212870588f7dd95",
     "evidence/specs/0211-pilot.spec.json": "70040f037b60aef373f65934e7377125d6fefef2db08975f038e366f5f88ca3c",
     "evidence/specs/0211-main.spec.json": "eeb87b75642537a4508abf771bc691b3e0e6b4649d16d53b7e98c6e7bf7ce9fd",
     "evidence/specs/search.truth.json": "e8094ada8538f5cea6e9ae1290d58c491a9dfa19d83f49b4f7adc080bcddc7fc",
