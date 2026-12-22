@@ -12,3 +12,22 @@
   backend: it runs each call in a temporary folder, and the card path was relative. No model was called and no answer
   was written. The journals of this launch are kept aside, not counted. Fixed in `blindline/judge.py` (the card path
   is made absolute), with a test on a relative pack path and a mutant. Cards, packs, prompt, K and bars are unchanged.
+- **2026-12-22, what the hashes are.** Three kinds of hash appear, and `python evidence/check_hashes.py [PACKS_DIR]`
+  recomputes and checks all of them:
+  - The prompt and spec hashes in RULE.md are SHA-256 of the file bytes (`shasum -a 256`).
+  - A **pack hash** (RULE.md, `pack_sha256` in pack.json and in the key) is the SHA-256 of the pack's file list as
+    compact JSON with sorted keys. It is not the hash of the pack.json file, which also holds other fields. For the
+    validation pack the file list gives `a22bf218…`, and the pack.json file gives `6b5959cd…`.
+  - The **`spec_sha256` in a key** is the SHA-256 of the spec as compact JSON with sorted keys. For the validation
+    spec it is `08344633…`, and the file bytes give `b4ca56bd…`. Both come from the same spec.
+  The check fails when one byte of a spec is changed (tried on 2026-12-22).
+- **2026-12-22, prompt history.** The prompt text was written in our earlier work by 2026-11-10, after we read earlier
+  judges' notes on tiles of the known **306B** and **343** lines. Its development set was 343 and its test set was
+  306B. The only later change (2026-12-12) replaced the one sentence that names a tool. Our records show w058 cards
+  judged first from 2026-11-16, after the wording was fixed. So **no 306B or 343 card is held out for the prompt**,
+  and **w058 is held out for both the prompt and the ink model**.
+- **2026-12-22, harder negatives skipped.** We looked for bright, texture-heavy windows on the same face with no
+  ink labels. The public labels we hold (PHerc1447 w058) cover only about 10% of the canvas (rows 2868 to 4367,
+  columns 671 to 4432). No card-sized window lies at least half inside the labelled area without ink labels. A window
+  outside the labelled area is unlabelled, and unlabelled does not mean no ink. So there are no trustworthy hard
+  negatives of this kind in the data we hold, and no extra pack was built.
