@@ -3,7 +3,7 @@
 Blanks are read from the other face only. Known-text windows are read from both faces. rot: Argus V3 rot, 17 layers. studio: the ink model of the
 first PHerc0211 test, 16 layers, PHerc0211 only. Each map holds one card with a margin, so the card starts at row and column MARGIN.
 """
-import json, os, queue, sys, threading, time
+import json, multiprocessing as mp, os, queue, sys, threading, time
 import numpy as np
 MARGIN, UNREAD = 128, range(47, 95)          # of PHerc0211 w047 to w094 we make no map of the reading face
 
@@ -40,27 +40,30 @@ def layers_of(job, volumes, n):
                  "forward" if face == "reading face" else "reverse"), um
 
 
+def read(job, volumes, n):
+    t = time.time()
+    try:
+        return (job, *layers_of(job, volumes, n), time.time() - t)
+    except Exception as e:
+        return job, None, repr(e), 0
+
+
 def main(a):
     cards, text, volumes = (json.load(open(f)) for f in a[:3])
     out, kind = a[3], a[4] if len(a) > 4 else "rot"
     os.makedirs(out, exist_ok=True)
     J = [j for j in jobs(cards, text, kind) if not os.path.exists(f"{out}/{j[0]}.npz") and (len(a) < 6 or j[0] in a[5:])]
-    todo, q = queue.Queue(), queue.Queue(3)
-    [todo.put(j) for j in J]
+    q, room = queue.Queue(), threading.Semaphore(6)      # at most 6 volumes wait in memory
 
     def fetch():
-        while True:
-            try:
-                j = todo.get_nowait()
-            except queue.Empty:
-                return
-            t = time.time()
-            try:
-                q.put((j, *layers_of(j, volumes, 17 if kind == "rot" else 16), time.time() - t))
-            except Exception as e:
-                q.put((j, None, repr(e), 0))
-    for _ in range(4):
-        threading.Thread(target=fetch, daemon=True).start()
+        # reading runs in its own processes, so that it does not slow the model down
+        with mp.get_context("spawn").Pool(4) as pool:
+            for j in J:
+                room.acquire()
+                pool.apply_async(read, (j, volumes, 17 if kind == "rot" else 16), callback=q.put)
+            pool.close()
+            pool.join()
+    threading.Thread(target=fetch, daemon=True).start()
     if kind == "rot":
         import ink
         c = ink.load("argus-v3-rot.pth")
@@ -80,6 +83,7 @@ def main(a):
     bad = 0
     for _ in J:
         j, v, um, tr = q.get()
+        room.release()
         if v is None:
             print("FAIL", j[0], um, flush=True)
             bad += 1

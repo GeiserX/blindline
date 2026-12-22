@@ -80,3 +80,6 @@
   - `score.py` could pass a judge on one part alone, or after a first part that missed known text. It now refuses both.
   - `scan` checked a Zarr map by its path only, and counted a card without enough surface as judged. Both are fixed.
   - The Codex adapter now discards a session that holds a broken byte, because the byte can hide a tool call.
+- **2026-12-22, correction of a licence.** [RULE-0211.md](RULE-0211.md) says that the fitted windings w047 to w094 are MIT. That is wrong: in
+  `armando-gaona/pherc0211-first-letters-free-compute` only the code is MIT, and the meshes are CC BY 4.0, by Armando Gaona de Stefani.
+  The rule is frozen, so we correct it here and in the README. No vote, card or score changes.

@@ -144,7 +144,7 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 The repository bundles no scroll data, map or weight. The figures in `docs/img` derive from Vesuvius Challenge open
 data (CC BY-NC 4.0) and are shared under that licence. The maps come from Argus V3 rot by sgoutteb, Argus V3 by
 ruiconte, and Reader V3 by domenicor046, all MIT. The PHerc0211 maps come from the Studio model by priyankaranke (weights
-CC BY-NC 4.0), on his prize surface and on windings fitted by protonjls and armando-gaona. The known lines are the published First Letters text of PHerc0306B
+CC BY-NC 4.0), on his prize surface and on windings fitted by protonjls (MIT) and by Armando Gaona de Stefani (w047 to w094, CC BY 4.0). The known lines are the published First Letters text of PHerc0306B
 (Liam Warner and Nicola Bodill) and PHerc0343 (Erwin Nieuwlaar), and the public ink labels of PHerc1447 w058.
 
 The code is MIT (see [LICENSE](LICENSE)).
