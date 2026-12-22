@@ -27,6 +27,7 @@ OFF = ["shell_tool", "unified_exec", "view_image", "apps", "plugins", "browser_u
        "memories"]
 ALLOWED_ITEMS = {"agent_message", "reasoning"}
 TIMEOUT = 540  # below blindline's own limit, so that a stuck session is killed here and not left behind
+MAX_TIMEOUT = 570
 
 
 def command(codex, model, effort, image, prompt, folder, schema):
@@ -66,7 +67,7 @@ def read_events(stdout):
 def run(cmd, timeout):
     """(exit code or None on a timeout, stdout, stderr). The whole process group dies with the call."""
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
-                         start_new_session=True)
+                         errors="replace", start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out, err
@@ -85,10 +86,12 @@ def main():
     a.add_argument("--effort", default="high")
     a.add_argument("--codex", default="codex",
                    help="the CLI command; may be a launcher prefix, for example 'env CODEX_HOME=/other codex'")
-    a.add_argument("--timeout", type=float, default=TIMEOUT, help="seconds for one card")
+    a.add_argument("--timeout", type=float, default=TIMEOUT, help=f"seconds for one card, at most {MAX_TIMEOUT}")
     a.add_argument("image")
     a.add_argument("prompt_file")
     o = a.parse_args()
+    if not 0 < o.timeout <= MAX_TIMEOUT:      # blindline gives up at 600 s and would leave the session running
+        a.error(f"--timeout must be above 0 and at most {MAX_TIMEOUT}")
     prompt = open(o.prompt_file).read().strip()
     with tempfile.TemporaryDirectory(prefix="blindline-codex-") as d:
         folder, schema = os.path.join(d, "empty"), os.path.join(d, "schema.json")

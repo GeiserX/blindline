@@ -414,7 +414,7 @@ def test_codex_adapter_timeout_keeps_the_reply_and_kills_the_whole_session(tmp_p
     late = tmp_path / "late"
     stub = tmp_path / "stuck.sh"
     # The launcher starts a child that would write a file later. It must die with the call.
-    stub.write_text(f"echo '{json.dumps(item('agent_message', text='half'))}'\nprintf '{{\"type\":\"item.comp'\n(sleep 4; touch {late}) &\nwait\n")
+    stub.write_text(f"echo '{json.dumps(item('agent_message', text='half'))}'\nprintf '{{\"type\":\"item.comp\\303'\n(sleep 4; touch {late}) &\nwait\n")
     (tmp_path / "p.txt").write_text("p")
     r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--timeout", "2",
                         "--codex", f"bash {stub}", str(tmp_path / "c.png"), str(tmp_path / "p.txt")],
@@ -423,6 +423,12 @@ def test_codex_adapter_timeout_keeps_the_reply_and_kills_the_whole_session(tmp_p
     assert '{"type":"item.comp' in r.stderr
     time.sleep(3)
     assert not late.exists()
+
+
+def test_codex_adapter_refuses_a_timeout_past_blindlines_own(tmp_path):
+    r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--timeout", "700",
+                        "--codex", "true", "c.png", "p.txt"], capture_output=True, text=True)
+    assert r.returncode == 2 and "at most 570" in r.stderr and J.TIMEOUT > 570
 
 
 def test_a_call_that_stops_the_run_is_in_the_journal(example, tmp_path):

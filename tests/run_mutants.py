@@ -72,6 +72,8 @@ MUTANTS = [
     ("codex tools stay on", "examples/cli_judges/codex_cli.py", 'cmd += ["--disable", f]', "pass"),
     ("codex failure ignored", "examples/cli_judges/codex_cli.py", "code != 0 or not messages:", "not messages:"),
     ("codex limit message dropped", "examples/cli_judges/codex_cli.py", "errors.append(json.dumps(ev))", "pass"),
+    ("codex broken character crashes", "examples/cli_judges/codex_cli.py", 'errors="replace", ', ""),
+    ("codex timeout past the outer one", "examples/cli_judges/codex_cli.py", "if not 0 < o.timeout <= MAX_TIMEOUT:", "if False:"),
     ("codex warning allowed", "examples/cli_judges/codex_cli.py", '{"agent_message", "reasoning"}', '{"agent_message", "reasoning", "error"}'),
     ("codex timeout leaves children", "examples/cli_judges/codex_cli.py", "        os.killpg(p.pid, signal.SIGKILL)\n        out, err",
      "        p.kill()\n        out, err"),
