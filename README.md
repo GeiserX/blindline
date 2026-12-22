@@ -37,14 +37,10 @@ blindline scan map.tif --other-face map_reversed.tif --known known.json --pixel-
 ```
 
 - `--other-face` is the same surface, mapped with the depth order reversed.
-- `known.json` names your known-line maps with at least one green card, in the spec format of
-  [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
-- The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below
-  the cut. **Those were not judged, so they are not blank.** To judge more, raise `--top` and give a new `--out` folder.
+- `known.json` names your known-line maps with at least one green card, in the spec format of [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
+- The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below the cut. **Those were not judged, so they are not blank.** To judge more, raise `--top` and give a new `--out` folder.
 - The same command again resumes a stopped scan. `--prepare-only` asks no model.
-- `--line-find CLONE` also ranks with line_find, from your clone of
-  [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and
-  `opencv-python`. Its code is MIT, but its glyph weights are CC BY-NC 4.0, so blindline does not ship them.
+- `--line-find CLONE` also ranks with line_find, from your clone of [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and `opencv-python`. Its code is MIT, but its glyph weights are CC BY-NC 4.0, so blindline does not ship them.
 
 ## Build a pack by hand
 
@@ -64,8 +60,7 @@ We do not know why, and it did not happen on the public cards below. A pack whos
 
 ## Evidence on public data
 
-Full record: [docs/evidence.md](docs/evidence.md). Every rule was committed before the first counted vote, and the votes
-before each key. `python evidence/check_hashes.py` recomputes the frozen hashes, and CI recounts the votes.
+Full record: [docs/evidence.md](docs/evidence.md). Every rule was committed before the first counted vote, and the votes before each key. `python evidence/check_hashes.py` recomputes the frozen hashes, and CI recounts the votes.
 
 ### PHerc0211: does it find prize text, and does it reject papyrus that cannot show letters?
 
@@ -80,13 +75,27 @@ Oblique cuts cross the sheets at an angle, so no letter can show. Other faces ke
 | Claude `claude-opus-5-6` | 11 of 11 | **1 of 9** | **1 of 50**, 1 more undecided | 0 of 6 | 2 of 65, passed |
 | Gemini `gemini-4-neon-medium` | 11 of 11 | 0 of 9 | 0 of 50 | 0 of 6 | 0 of 65, passed |
 
-- 2 of 65 is not the error rate on flat papyrus. Most blanks are cuts, which can look unlike a flat sheet. The flat blanks are only
-  9 cards, too few for a rate, and Claude's 1 of 9 is above 5%.
-- The 11 text cards show one written area with strong ink. Fainter text can be missed: winding w033 shows part of it (measured
-  after the votes), and both judges left it undecided.
+- 2 of 65 is not the error rate on flat papyrus, because most of these blanks are cuts. The next test measures flat papyrus alone.
+- The 11 text cards show one written area with strong ink. Fainter text can be missed: winding w033 shows part of it (measured after the votes), and both judges left it undecided.
 - The judge sees the map, not the scroll. On the map that the ink9um model makes of the same prize text, neither judge called it.
-- `blindline scan` ranked five windings around the prize. ScrollRank put the windows on prize winding w034 at places 2 to 6 and
-  16 of 56. line_find put the prize line first of 30. Claude called w034, and also the same wrong other face as above.
+- `blindline scan` ranked five windings around the prize. ScrollRank put the windows on prize winding w034 at places 2 to 6 and 16 of 56. line_find put the prize line first of 30. Claude called w034, and also the same wrong other face as above.
+
+### False calls on flat papyrus with no known text
+
+A seeded draw chose 72 windows on three scrolls with published text, under a rule that was public before any map
+([RULE-flat.md](evidence/RULE-flat.md)). Every card shows the **other face** of a surface. No text is known there, but it is not proven blank.
+
+| Other faces of flat papyrus | Claude called | Gemini called |
+|---|---|---|
+| PHerc0211, in no training list of the ink model | 0 of 24, 1 more undecided | 0 of 24 |
+| PHerc1667 and PHerc0139, used to train the ink model | 1 of 48 | 0 of 48 |
+| **All 72** (bar: at most 3), exact 95% interval | **1, passed** (0.04% to 7.5%) | **0, passed** (0% to 5.0%) |
+| Second row, no bar: the same 24 PHerc0211 windows on maps of the Studio ink model | 0 of 24, 1 more undecided | 0 of 24 |
+| The 9 older flat cards above, not added to the 72 | 1 of 9 | 0 of 9 |
+
+- Both judges called all 9 windows of known text in the same pack, 3 on each scroll, and none of their 9 other faces.
+- **A pass does not show a rate under 5%.** On PHerc0211 alone, 0 of 24 allows a rate of up to 14.2%.
+- Two thirds of these cards come from scrolls that the ink model was trained on, and the rest from one unseen scroll. The rate on another new scroll can be higher.
 
 ### First check: three scrolls with known lines
 
@@ -95,17 +104,14 @@ Maps: Argus V3 rot on PHerc0306B, PHerc0343 and PHerc1447 w058. Four judges ran 
 `gemini-4-neon-medium`, and Codex `gpt-6.3-astra` on two accounts. Codex came later, when the keys were already public.
 
 - Each judge called 3 of 3 known windows and kept 11 of 11 blank or shuffled cards quiet.
-- In a grid of 28 windows, each judge called 10 of 10 text windows and none of the other 18. One of the 18, with a trace of
-  labelled ink, was undecided on both Codex accounts.
+- In a grid of 28 windows, each judge called 10 of 10 text windows and none of the other 18. One of the 18, with a trace of labelled ink, was undecided on both Codex accounts.
 
 What the evidence does **not** show:
-- Few known texts, all easy: four scrolls, one written area each. Repeated answers and overlapping cards are not independent.
-- 306B and 343 are not held out. The prompt was written after reading earlier judges' notes on them, and the ink model had
-  seen them. w058 and PHerc0211 are held out for both.
-- No flat papyrus that is labelled "no ink", such as a clean margin.
+- Few known texts, all easy: six scrolls, one to three windows of text on most. Repeated answers and overlapping cards are not independent.
+- 306B and 343 are not held out. The prompt was written after reading earlier judges' notes on them, and the ink model had seen them. w058 and PHerc0211 are held out for both.
+- No papyrus that is proven blank, such as a clean margin with a "no ink" label.
 - No new letters, and no recall over a whole scroll. All maps are small.
-- Hidden papyrus is not blank papyrus. A quiet window says nothing about a part that you masked, and in our tests a mask was
-  enough to hide a known line. Put the same mask on a known line and check that the judge still calls it.
+- Hidden papyrus is not blank papyrus. A quiet window says nothing about a part that you masked, and in our tests a mask was enough to hide a known line. Put the same mask on a known line and check that the judge still calls it.
 - No judge failed its controls here, so these packs do not show the controls catching a bad judge.
 
 ## What is new, and what is not
@@ -131,20 +137,14 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 | line_find | 6 | 0 | 0.967 | 12 s, no key |
 | Letter Hunter | 10 | 21 | 0.814 | 3.5 s, no key |
 | Claim Verifier | 10 | 14 | 0.643 | 0.5 s, no key |
-| flfn triage | 0 | 0 | 0.571 | 0.1 s, no key |
 
 - The test is ours and small: three scrolls, overlapping windows, chosen for blindline first.
-- `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls. Its blanks are maps
-  15 voxels off the surface. On PHerc0211 we measured a median of 8 to 10 voxels to the next winding, so we used [other blanks](docs/comparison.md#two-kinds-of-blank).
+- `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls. Its blanks are maps 15 voxels off the surface. On PHerc0211 we measured a median of 8 to 10 voxels to the next winding, so we used [other blanks](docs/comparison.md#two-kinds-of-blank).
 - The others are faster, cheaper and can rank. line_find put a text window first on all three scrolls. `scan` uses them.
-- flfn was tested outside its intended window size (20 mm squares, plain Argus V3 maps), so its zero says little.
 
 ## Data, credits and licence
 
 The repository bundles no scroll data, map or weight. The figures in `docs/img` derive from Vesuvius Challenge open
-data (CC BY-NC 4.0) and are shared under that licence. The maps come from Argus V3 rot by sgoutteb, Argus V3 by
-ruiconte, and Reader V3 by domenicor046, all MIT. The PHerc0211 maps come from the Studio model by priyankaranke (weights
-CC BY-NC 4.0), on his prize surface and on windings fitted by protonjls (MIT) and by Armando Gaona de Stefani (w047 to w094, CC BY 4.0). The known lines are the published First Letters text of PHerc0306B
-(Liam Warner and Nicola Bodill) and PHerc0343 (Erwin Nieuwlaar), and the public ink labels of PHerc1447 w058.
+data (CC BY-NC 4.0) and are shared under that licence. The maps come from Argus V3 rot by sgoutteb, Argus V3 by ruiconte, and Reader V3 by domenicor046, all MIT. The PHerc0211 maps of the first test come from the Studio model by priyankaranke (weights CC BY-NC 4.0). They show his prize surface, and windings fitted by protonjls (MIT) and by Armando Gaona de Stefani (w047 to w094, CC BY 4.0). The known text of PHerc0306B is by Liam Warner and Nicola Bodill, and that of PHerc0343 by Erwin Nieuwlaar. The other known text is the title of PHerc0139 and the public ink labels.
 
 The code is MIT (see [LICENSE](LICENSE)).

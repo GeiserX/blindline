@@ -58,6 +58,7 @@ in different ways.
 - **bandscreen** maps the same papyrus 15 voxels off the surface. The map keeps the texture of a flat sheet. On its PHerc0211
   run, 17 of the 308 tiles were such nulls, and its three reviewers graded 0, 1 and 0 of them as candidates.
 - **blindline** uses oblique cuts, other faces and shuffles. The cuts cannot show a letter, but they can look unlike a flat sheet.
+  Other faces keep the look of a flat sheet. We measured 72 of them apart in the [flat-blank test](evidence.md#false-calls-on-flat-papyrus).
 
 On PHerc0211 the windings are close together. From each of the windings w032 to w035 to the next one, we measured a median of
 8 to 10 voxels. So a map 15 voxels off one winding can lie on or near another, and what that one holds is not known. This is a
