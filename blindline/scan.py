@@ -42,7 +42,14 @@ def _run(cmd, env=None):
         raise ValueError(f"{os.path.basename(cmd[0])} failed: {(p.stderr or p.stdout)[-600:]}")
 
 
-def rank_scrollrank(m, um: float, work: str) -> list:
+def window_mm(maps, um: float) -> float:
+    """ScrollRank's window for all faces: its default of 20 mm, or the 10 mm of its own benchmark on a narrow surface.
+    A window larger than the surface is never scored, so a narrow map would rank nothing."""
+    side = min(min(int(np.ptp(np.flatnonzero(m.valid.any(a)))) + 1 if m.valid.any() else 0 for a in (0, 1)) for m in maps)
+    return 20.0 if side * um / 1000 >= 20 else 10.0
+
+
+def rank_scrollrank(m, um: float, work: str, win: float) -> list:
     """[(score, y, x)]: window centres in canvas pixels, best first."""
     import tifffile
     from PIL import Image
@@ -50,7 +57,8 @@ def rank_scrollrank(m, um: float, work: str) -> list:
     tif, mask = os.path.join(work, "map.tif"), os.path.join(work, "mask.png")
     tifffile.imwrite(tif, np.where(m.valid, m.values, 0).astype(np.float32))
     Image.fromarray((m.valid * 255).astype(np.uint8)).save(mask)
-    _run(["scrollrank", "score", tif, "--pixel-size-um", str(um), "--mask", mask, "--top-k", "100000", "--out", work])
+    _run(["scrollrank", "score", tif, "--pixel-size-um", str(um), "--mask", mask, "--window-mm", str(win), "--top-k",
+          "100000", "--out", work])
     with open(os.path.join(work, "windows.json")) as f:
         wins = json.load(f)["top_windows"]
     return [(float(w["score"]), (w["y0"] + w["y1"]) / 2 + m.origin[0], (w["x0"] + w["x1"]) / 2 + m.origin[1])
@@ -198,7 +206,8 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
          f"<p class=b>{head}</p>",
          f"<p class=b><b>{n['not judged']} of the {len(scan['ranked'])} ranked windows were not judged.</b> They ranked below "
          f"the cut ({scan['top']} cards). {n['covered']} more lie inside a judged card. A window that was not judged is not "
-         "blank: nobody looked at it. The ranker can also place writing below the cut.</p>",
+         "blank: nobody looked at it. The ranker can also place writing below the cut. "
+         f"ScrollRank used windows of {scan['ranker_window_mm']:g} mm.</p>",
          "<p>A CALLED window is a place to look, not a reading, and it does not prove ink.</p>",
          "<h2>Judged windows</h2><table><tr><th>Card<th>Verdict<th>Face<th>Best rank<th>Ranker, score<th>Window y, x (px)"
          f"<th>Yes per state, of {res['k']}</tr>"]
@@ -253,12 +262,12 @@ def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, 
             raise ValueError(f"{out} holds a scan of other inputs; use a new folder")
         log(f"blindline scan: resuming {out}")
     else:
-        lists = {}
+        lists, win = {}, window_mm(maps.values(), um)
         for name in ("scrollrank",) + (("line_find",) if line_find else ()):
             got = []
             for f in FACES:
                 w = os.path.join(out, "rank", name, f)
-                pts = rank_scrollrank(maps[f], um, w) if name == "scrollrank" else rank_line_find(maps[f], um, w, line_find)
+                pts = rank_scrollrank(maps[f], um, w, win) if name == "scrollrank" else rank_line_find(maps[f], um, w, line_find)
                 got += [(s, f, y, x) for s, y, x in pts]
             lists[name] = sorted(got, key=lambda t: -t[0])
         ranked = merge(lists)
@@ -267,8 +276,8 @@ def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, 
         cards = choose(ranked, maps, wpx, top)
         spec = build_spec(known, os.path.dirname(os.path.abspath(known_path)), paths, um, cards)
         P.build(spec, pack, key)
-        sc = {"inputs": inputs, "paths": paths, "pixel_um": um, "top": top, "window_px": list(wpx), "cards": cards,
-              "ranked": ranked}
+        sc = {"inputs": inputs, "paths": paths, "pixel_um": um, "top": top, "window_px": list(wpx), "ranker_window_mm": win,
+              "cards": cards, "ranked": ranked}
         with open(state, "w") as f:
             json.dump(sc, f, indent=1)
         n = sum(1 for r in ranked if r["status"] == "not judged")

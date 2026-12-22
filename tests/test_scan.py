@@ -25,7 +25,7 @@ a = sys.argv
 um, out = float(a[a.index("--pixel-size-um") + 1]), a[a.index("--out") + 1]
 m, ok = tifffile.imread(a[2]), np.asarray(Image.open(a[a.index("--mask") + 1])) > 0
 assert m.shape == ok.shape
-w = min(int(20000 / um), *m.shape)
+w = int(float(a[a.index("--window-mm") + 1]) * 1000 / um)
 wins = [dict(x0=x, y0=y, x1=x + w, y1=y + w, score=float(m[y:y + w, x:x + w].std()))
         for y in range(0, m.shape[0] - w + 1, w // 2) for x in range(0, m.shape[1] - w + 1, w // 2)]
 json.dump(dict(top_windows=sorted(wins, key=lambda v: -v["score"])), open(os.path.join(out, "windows.json"), "w"))
@@ -91,6 +91,17 @@ def test_scan_resumes_and_refuses_other_inputs(world, ranked_path, tmp_path, cap
     assert open(out / "pack" / "pack.json").read() == before
     with pytest.raises(ValueError, match="other inputs"):
         cli.main(args(world, out, "--top", "3"))
+
+
+def test_a_surface_narrower_than_the_ranker_window_gets_a_smaller_one():
+    def m(h, w):
+        v = np.zeros((2200, 6000), bool)
+        v[5:5 + h, 7:7 + w] = True
+        return InkMap(v.astype(np.float32), v, (0, 0))
+    assert N.window_mm([m(2000, 5000)], 10) == 20
+    assert N.window_mm([m(1999, 5000)], 10) == 10
+    assert N.window_mm([m(2100, 1500)], 10) == 10
+    assert N.window_mm([m(2100, 5000), m(1300, 5000)], 10) == 10  # one window for both faces
 
 
 def test_scan_without_the_ranker_says_so(world, tmp_path, monkeypatch):
@@ -171,6 +182,6 @@ def test_maps_of_two_voxel_sizes_show_the_same_millimetres(tmp_path):
 def test_scan_ranks_in_canvas_pixels(world, ranked_path, tmp_path):
     a = np.load(world / "text_face.npy")
     np.savez(tmp_path / "m.npz", map=a, valid=np.ones(a.shape, bool), region=np.array([500, 500 + a.shape[0], 70, 70 + a.shape[1]]))
-    s, y, x = N.rank_scrollrank(load_map(str(tmp_path / "m.npz")), 8.64, str(tmp_path / "w"))[-1]
+    s, y, x = N.rank_scrollrank(load_map(str(tmp_path / "m.npz")), 8.64, str(tmp_path / "w"), 20.0)[-1]
     w = int(20000 / 8.64)
     assert (y - 500) % (w // 2) == pytest.approx(w / 2 % (w // 2)) and (x - 70 - w / 2) % (w // 2) == 0
