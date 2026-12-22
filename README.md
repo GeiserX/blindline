@@ -115,10 +115,10 @@ blindline judges single cards of an ink map with a vision model. Every pack hold
 shuffled copies. Each card is asked in four orientations, and the bars are fixed before the votes. As of 2026-12-22 we
 found no public tool that does this. We checked this prior work, and we build on it:
 
-- **Blind LLM review:** [bandscreen](https://github.com/protonjls/vesuvius-first-letters), three reviewers on contact sheets with null tiles.
-- **Rankers:** [ScrollRank](https://github.com/FrankTheRope/scrollrank), [line_find](https://github.com/SirProdigle/pherc0306b-first-letters), [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening).
-- **Scores for a map or a claim:** [flfn triage](https://github.com/cabbry/first-letters-field-notes), [Letter Hunter and Claim Verifier](https://github.com/davidgoldberg6060-oss/vesuvius-ink-toolkit), [ink-atlas](https://github.com/armando-gaona/vesuvius-ink-atlas), [ink-audit](https://github.com/washwash2627-droid/vesuvius-ink-audit), [vc-reading-tools](https://github.com/DasPechCodeWeg/vc-reading-tools).
-- **False-positive tests:** [Lie Detector](https://github.com/colinrobinson-labs/ink-placebo-check) (placebo maps), [Scrolls](https://github.com/ChaseHendrick/Scrolls) (reverse depth, neighbour sheet).
+- Blind LLM review: [bandscreen](https://github.com/protonjls/vesuvius-first-letters), three reviewers on contact sheets with null tiles.
+- Rankers: [ScrollRank](https://github.com/FrankTheRope/scrollrank), [line_find](https://github.com/SirProdigle/pherc0306b-first-letters), [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening).
+- Scores for a map or a claim: [flfn triage](https://github.com/cabbry/first-letters-field-notes), [Letter Hunter and Claim Verifier](https://github.com/davidgoldberg6060-oss/vesuvius-ink-toolkit), [ink-atlas](https://github.com/armando-gaona/vesuvius-ink-atlas), [ink-audit](https://github.com/washwash2627-droid/vesuvius-ink-audit), [vc-reading-tools](https://github.com/DasPechCodeWeg/vc-reading-tools).
+- False-positive tests: [Lie Detector](https://github.com/colinrobinson-labs/ink-placebo-check) (placebo maps), [Scrolls](https://github.com/ChaseHendrick/Scrolls) (reverse depth, neighbour sheet).
 
 ### Beside the other tools
 
