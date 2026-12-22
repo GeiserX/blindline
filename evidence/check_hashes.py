@@ -29,11 +29,14 @@ FROZEN_FILES = {
     "evidence/specs/smoke.spec.json": "1cf3f5172574f1c07afb848951b84f400674dfd149f8d2e790627db96734c422",
     "evidence/specs/validation.spec.json": "b4ca56bd0fedaf10e6f8d1f1537e054bde6a71bcb92b20b4458c9ebe3844d5d1",
     "evidence/specs/search.spec.json": "d0820dab01fc16dd24c59dc77557a49b46fb63d55fb4579c7699441b7f9c25b6",
+    "evidence/RULE-0211.md": "3bba01a8221c781794ac3fb336920a5a8b2133c52089cf6eb875e8392583b5cb",
+    "evidence/specs/0211-pilot.spec.json": "70040f037b60aef373f65934e7377125d6fefef2db08975f038e366f5f88ca3c",
     "evidence/specs/search.truth.json": "e8094ada8538f5cea6e9ae1290d58c491a9dfa19d83f49b4f7adc080bcddc7fc",
 }
 FROZEN_PACKS = {
     "smoke": "f422ad81346df873f2c080ac83df51cba5295359da3a2a33c97e65d49f30895b",
     "validation": "a22bf218ad48c4bda523246f023e524d3e4572bca1bdc614806074675abf016a",
+    "0211-pilot": "bbef5f4a2704036c714f0cd560614d630e000417546ba3165ab67d9b8edd34ad",
     "search": "d30dfbc4ce537d212f2dedf6d81c7340b0ff94d228241d76c257ebb22a84760f",
 }
 

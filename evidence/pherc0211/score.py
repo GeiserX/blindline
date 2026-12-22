@@ -66,7 +66,7 @@ def main(judge):
         return 2
     text = [a for a, _, s in rows if group[a] == "text" and s == "CALLED"]
     det = len(text) >= 9 and all(any(a.startswith(p) for a in text) for p in SURFACES)
-    blank, false = sum(n[g][0] for g in BLANK), sum(n[g][1] for g in BLANK)
+    blank, false = (sum(n[g][i] for g in BLANK if g in n) for i in (0, 1))
     fc = false <= 0.05 * blank
     print(f"\nDetection: {len(text)} of {n['text'][0]} called: {'PASS' if det else 'FAIL'}")
     print(f"False calls: {false} of {blank}: {'PASS' if fc else 'FAIL'}")

@@ -35,3 +35,5 @@ jobs:
       - run: python evidence/recount.py evidence/keys/validation.key.json evidence/votes/validation-codexB.jsonl 3
       - run: python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-codexA.jsonl 2
       - run: python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-codexB.jsonl 2
+      - run: python evidence/recount.py evidence/keys/0211-pilot.key.json evidence/votes/0211-pilot-C.jsonl 3
+      - run: python evidence/recount.py evidence/keys/0211-pilot.key.json evidence/votes/0211-pilot-G.jsonl 3
