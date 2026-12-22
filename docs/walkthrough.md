@@ -80,6 +80,11 @@ journal, and a rerun fills only what is missing. Use one journal per pack and pe
 another pack, backend, model or command is refused. The reply must be the JSON answer and nothing else. A login or
 quota error stops the run. `blindline verify P` checks every card file against `P/pack.json`.
 
+- `gemini`, `openai` and `anthropic` read `GEMINI_API_KEY`, `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
+- `command` runs any program, in an empty temporary folder. Give your script by its absolute path.
+- The journal keeps the whole reply or error output of every call. Read it before you share it, because a CLI can print
+  private paths or account details.
+
 ## 5. The bars
 
 With K answers per state:

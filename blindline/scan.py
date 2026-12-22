@@ -221,8 +221,9 @@ def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> N
                 "scan says nothing about any window.")
     p = [f"<!doctype html><meta charset=utf-8><title>blindline scan</title><style>{CSS}</style><h1>blindline scan</h1>",
          f"<p class=b>{head}</p>",
-         f"<p class=b><b>{n['not judged']} of the {len(scan['ranked'])} ranked windows were not judged.</b> They ranked below "
-         f"the cut ({scan['top']} cards). {n['covered']} more lie inside a judged card. A window that was not judged is not "
+         f"<p class=b><b>{n['not judged']} of the {len(scan['ranked'])} ranked windows were not judged.</b> "
+         f"{'They ranked below the cut' if n['not judged'] else 'None ranked below the cut'} ({scan['top']} cards). "
+         f"{n['covered']} more lie inside a judged card. A window that was not judged is not "
          "blank: nobody looked at it. The ranker can also place writing below the cut. "
          f"ScrollRank used windows of {scan['ranker_window_mm']:g} mm.</p>",
          "<p>A CALLED window is a place to look, not a reading, and it does not prove ink.</p>",

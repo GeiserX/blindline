@@ -6,9 +6,9 @@ then asks a vision model, one card at a time and in four orientations, whether a
 writing in the card. A window counts as called only when the same pack calls every known line and stays quiet on
 every control. The bars are fixed before the votes.
 
-It is the last step before a person looks. `blindline scan` starts from a whole map: a ranker such as
-[ScrollRank](https://github.com/FrankTheRope/scrollrank) puts the windows of both faces in order, blindline checks the top
-ones, and one page shows the result and how far to trust that check on the day.
+It is the last step before a person looks. `blindline scan` starts from a whole map. A ranker such as
+[ScrollRank](https://github.com/FrankTheRope/scrollrank) puts the windows of both faces in order, and blindline checks the top
+ones. One page shows the result and how far to trust that check on the day.
 
 ![PHerc1447 w058: the judge calls the known line and stays quiet on its other face, its shuffles and a no-label window](docs/img/validation_058.png)
 
@@ -29,8 +29,7 @@ blindline judge demo/pack --backend command --cmd "python $PWD/examples/toy_judg
 blindline score demo/pack --key demo/key/key.json --journal demo/votes.jsonl --k 2 --out demo/report
 ```
 
-The toy judge is a row detector, not a model. It only lets the pipeline run end to end. The `command` backend runs
-each call in an empty temporary folder, so give the script by its absolute path (`$PWD/...`).
+The toy judge is a row detector, not a model.
 
 ## Scan a whole map
 
@@ -45,71 +44,70 @@ blindline scan map.tif --other-face map_reversed.tif --known known.json --pixel-
   [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
 - The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below
   the cut. **Those were not judged, so they are not blank.** Raise `--top` to judge more.
-- `--prepare-only` ranks and builds the pack without a model. The same command again resumes a stopped scan.
+- The same command again resumes a stopped scan. `--prepare-only` asks no model.
 - `--line-find CLONE` also ranks with line_find, from your clone of
   [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and
   `opencv-python`. Its code is MIT, but its glyph weights are CC BY-NC 4.0, so blindline does not ship them.
 
 ## Build a pack by hand
 
-1. Write a spec ([docs/walkthrough.md](docs/walkthrough.md)) that lists your maps and cards. Use known-text windows as
-   gate greens. Use the other face, `phase` and `block` shuffles, and blank windows as gate reds. Make your windows
-   targets: `blindline grid MAP --id m` covers a whole map, and `blindline from-scrollrank windows.json --id m --top 20`
-   takes ScrollRank's top windows.
-2. `blindline pack spec.json --pack P --key K`. Give the judge `P` only. Do not open `K` until every vote is saved.
-3. `blindline judge P --backend gemini --model <model> --k 3 --journal votes.jsonl` with `GEMINI_API_KEY` set.
-   `openai` and `anthropic` read `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`. `command` runs any program, for example
-   the Claude Code, Antigravity and Codex CLI adapters in `examples/cli_judges/`.
-   The `openai`, `anthropic` and `gemini` backends are tested only against mock responses and have not made a live
-   call yet. All the evidence below came through the three CLI adapters.
-   The journal keeps the whole reply or error output of every call. Read it before you share it, because a CLI can
-   print private paths or account details.
-4. `blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report` writes `report.md`, `cards.csv` and
-   `report.json`.
+```sh
+blindline pack spec.json --pack P --key K      # known lines, reds and your targets; keep K closed until every vote is saved
+blindline judge P --backend gemini --model <model> --k 3 --journal votes.jsonl
+blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report
+```
 
-Maps can be TIFF, PNG, NPY, NPZ, Zarr or OME-Zarr (`path.zarr#0`), with values from 0 to 1. A tifxyz folder can give the
-no-data mask (`"tifxyz": "segment_dir"` in the spec).
+[docs/walkthrough.md](docs/walkthrough.md) explains the spec, the controls, the map formats and the backends. `gemini`, `openai`
+and `anthropic` need an API key. They are tested only against mock responses and have not made a live call yet. All the evidence
+below came through `command` and the CLI adapters in `examples/cli_judges/` (Claude Code, Antigravity, Codex).
 
 **Warning:** run the known-line controls on your own setup before you trust any result. In our earlier work, the
 same model name and settings, run through two accounts in the same hours, gave 200/200 and 72/200 on one known line.
-We do not know why, and the gap did not come back on the public cards below. A pack whose controls fail gives no
-reading.
+We do not know why, and it did not happen on the public cards below. A pack whose controls fail gives no reading.
 
 ## Evidence on public data
 
-Full record: [docs/evidence.md](docs/evidence.md). The rule ([evidence/RULE.md](evidence/RULE.md)) was
-committed before the first counted vote, and the votes before each key. We worked in a private repository and
-published it afterwards with those commits unchanged. Two backends ran first: Claude `claude-opus-5-5` and Gemini
-`gemini-4-neon-medium`, each through its CLI. The maps are Argus V3 rot maps of three scrolls.
+Full record: [docs/evidence.md](docs/evidence.md). Every rule was committed before the first counted vote, and the votes
+before each key. `python evidence/check_hashes.py` recomputes the frozen hashes, and CI recounts the votes.
 
-We added Codex (`gpt-6.3-astra`, effort high) after those results were known and the keys were public. It ran on the
-same card files through two accounts, under its own rule ([evidence/RULE-codex.md](evidence/RULE-codex.md)). The judge
-sees only the card and the prompt.
+### PHerc0211: does it find prize text, and does it reject papyrus that cannot show letters?
 
-| Check | Claude | Gemini | Codex, account A | Codex, account B |
-|---|---|---|---|---|
-| Known-text windows called (306B, 343, 1447 w058) | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| Blank and shuffled cards quiet (other face, phase, block, no-label window) | 11 of 11 | 11 of 11 | 11 of 11 | 11 of 11 |
-| Answers: yes on the 6 text cards (3 known windows, 3 shifted copies) / yes on the 11 blank cards | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 |
-| Grid check, 28 windows: text windows called | 10 of 10 | 10 of 10 | 10 of 10 | 10 of 10 |
-| Grid check: same-face blank or partial windows quiet (w058 only) | 4 of 4 | 4 of 4 | 3 of 4, 1 undecided | 3 of 4, 1 undecided |
-| Grid check: other-face windows quiet | 14 of 14 | 14 of 14 | 14 of 14 | 14 of 14 |
+The First Letters prize for PHerc0211 was awarded on 2026-11-15. We made our own maps from the public scan with the winner's
+ink model. We pushed the rule ([RULE-0211.md](evidence/RULE-0211.md)) before the first vote. Blank cards are mostly
+oblique cuts: surfaces that cross the sheets at an angle, so no sheet stays on them long enough to show a letter.
 
-What this does **not** show:
+![Six cards of the test with the votes of both judges, among them the two blank cards that Claude called](docs/img/pherc0211.png)
 
-- Few known windows, all easy. There are three, and the grid windows overlap them. Repeated answers on one card are
-  not independent.
-- Only w058 is held out. The prompt was written after reading earlier judges' notes on the 306B and 343
-  lines. 306B and 343 were also in the ink model's tuning or training. w058 is held out for both.
-- No hard negatives. The only same-face blanks are two w058 windows outside the labelled text. No public window
-  here is bright texture with labels that say "no ink".
+| Judge | Prize-text cards called (bar: 9 of 11) | Blank cards called (bar: 5%) | Result |
+|---|---|---|---|
+| Claude `claude-opus-5-6` | 11 of 11 | **2 of 65** (1 of 50 cuts, 1 of 9 other faces, 0 of 6 shuffles), 1 more undecided | both bars passed |
+| Gemini `gemini-4-neon-medium` | 11 of 11 | 0 of 65 | both bars passed |
+
+- The 11 text cards are views of one written area, and that text is strong. This does not show that faint text is found.
+- The judge sees the map, not the scroll. On the map that the ink9um model makes of the same prize text, neither judge called it.
+- `blindline scan` on five windings around the prize: ScrollRank put prize windows at places 2 to 6 of 56, and line_find put
+  the prize line first of 30. Claude called the prize window, and also the same wrong other face as above.
+
+### First check: three scrolls with known lines
+
+Maps: Argus V3 rot on PHerc0306B, PHerc0343 and PHerc1447 w058. Four judges ran on the same cards under
+[RULE.md](evidence/RULE.md) and [RULE-codex.md](evidence/RULE-codex.md): Claude `claude-opus-5-5`, Gemini
+`gemini-4-neon-medium`, and Codex `gpt-6.3-astra` on two accounts. Codex came later, when the keys were already public.
+
+- Each judge called 3 of 3 known windows and kept 11 of 11 blank or shuffled cards quiet.
+- In a grid of 28 windows, each judge called 10 of 10 text windows and none of the other 18. One of the 18, with a trace of
+  labelled ink, was undecided on both Codex accounts.
+
+What the evidence does **not** show:
+- Few known texts, all easy: four scrolls, one written area each. Repeated answers and overlapping cards are not independent.
+- 306B and 343 are not held out. The prompt was written after reading earlier judges' notes on them, and the ink model had
+  seen them. w058 and PHerc0211 are held out for both.
+- No flat papyrus that is labelled "no ink". The cuts are real papyrus, but a clean margin may look different.
 - No new letters. We have found none with this tool.
-- Hidden papyrus is not blank papyrus. If you mask part of a map before you cut the cards, a quiet window says nothing
-  about the masked part. In our own tests a mask was enough to make a known line unreadable. Put the same mask on a
-  known line and check that the judge still calls it.
-- No judge failed here. These packs do not show the controls catching a bad judge on real cards.
-- A grid check, not a search. The maps are small published surfaces. There is no measure here of recall over a
-  whole scroll.
+- Hidden papyrus is not blank papyrus. A quiet window says nothing about a part that you masked, and in our tests a mask was
+  enough to hide a known line. Put the same mask on a known line and check that the judge still calls it.
+- No judge failed its controls here, so these packs do not show the controls catching a bad judge.
+- No recall over a whole scroll. All maps are small.
 
 ## What is new, and what is not
 
@@ -117,19 +115,10 @@ blindline judges single cards of an ink map with a vision model. Every pack hold
 shuffled copies. Each card is asked in four orientations, and the bars are fixed before the votes. As of 2026-12-22 we
 found no public tool that does this. We checked this prior work, and we build on it:
 
-- [protonjls/vesuvius-first-letters](https://github.com/protonjls/vesuvius-first-letters) `bandscreen`: three
-  blind LLM reviewers grade contact sheets with null tiles, under a validity rule.
-- [ScrollRank](https://github.com/FrankTheRope/scrollrank),
-  [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening) and `line_find` in
-  [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters) rank windows or lines.
-- [flfn triage](https://github.com/cabbry/first-letters-field-notes), Letter Hunter and Claim Verifier
-  ([vesuvius-ink-toolkit](https://github.com/davidgoldberg6060-oss/vesuvius-ink-toolkit)),
-  [ink-atlas](https://github.com/armando-gaona/vesuvius-ink-atlas),
-  [ink-audit](https://github.com/washwash2627-droid/vesuvius-ink-audit) and
-  [vc-reading-tools](https://github.com/DasPechCodeWeg/vc-reading-tools) score a map or a claim without a vision model.
-- Colin Robinson's [Lie Detector](https://github.com/colinrobinson-labs/ink-placebo-check) (placebo maps) and
-  [ChaseHendrick/Scrolls](https://github.com/ChaseHendrick/Scrolls) (reverse depth, neighbour sheet) test for false
-  positives.
+- **Blind LLM review:** [bandscreen](https://github.com/protonjls/vesuvius-first-letters), three reviewers on contact sheets with null tiles.
+- **Rankers:** [ScrollRank](https://github.com/FrankTheRope/scrollrank), [line_find](https://github.com/SirProdigle/pherc0306b-first-letters), [vesuvius-screening](https://github.com/ivanmikhnenkov/vesuvius-screening).
+- **Scores for a map or a claim:** [flfn triage](https://github.com/cabbry/first-letters-field-notes), [Letter Hunter and Claim Verifier](https://github.com/davidgoldberg6060-oss/vesuvius-ink-toolkit), [ink-atlas](https://github.com/armando-gaona/vesuvius-ink-atlas), [ink-audit](https://github.com/washwash2627-droid/vesuvius-ink-audit), [vc-reading-tools](https://github.com/DasPechCodeWeg/vc-reading-tools).
+- **False-positive tests:** [Lie Detector](https://github.com/colinrobinson-labs/ink-placebo-check) (placebo maps), [Scrolls](https://github.com/ChaseHendrick/Scrolls) (reverse depth, neighbour sheet).
 
 ### Beside the other tools
 
@@ -145,20 +134,17 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 | Claim Verifier | 10 | 14 | 0.643 | 0.5 s, no key |
 | flfn triage | 0 | 0 | 0.571 | 0.1 s, no key |
 
-- The test is ours and it is small: three scrolls, overlapping windows, chosen for blindline first.
-- `bandscreen` is the closest tool, and we did not run it. It starts from the CT, and its author reports both award tiles
-  found on two scrolls.
-- The others are better at speed, price and ranking. line_find put a text window first on all three scrolls.
-  blindline cannot rank, so `scan` uses these tools.
+- The test is ours and small: three scrolls, overlapping windows, chosen for blindline first.
+- `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls.
+- The others are faster, cheaper and can rank. line_find put a text window first on all three scrolls. `scan` uses them.
 - flfn was tested outside its intended window size (20 mm squares, plain Argus V3 maps), so its zero says little.
 
-## Data, models and credits
+## Data, credits and licence
 
 The repository bundles no scroll data, map or weight. The figures in `docs/img` derive from Vesuvius Challenge open
 data (CC BY-NC 4.0) and are shared under that licence. The maps come from Argus V3 rot by sgoutteb, Argus V3 by
-ruiconte, and Reader V3 by domenicor046, all MIT. The known lines are the published First Letters text of PHerc0306B
+ruiconte, and Reader V3 by domenicor046, all MIT. The PHerc0211 maps come from the Studio model by priyankaranke (weights
+CC BY-NC 4.0), on his prize surface and on windings fitted by protonjls and armando-gaona. The known lines are the published First Letters text of PHerc0306B
 (Liam Warner and Nicola Bodill) and PHerc0343 (Erwin Nieuwlaar), and the public ink labels of PHerc1447 w058.
 
-## Licence
-
-Code: MIT (see [LICENSE](LICENSE)).
+The code is MIT (see [LICENSE](LICENSE)).

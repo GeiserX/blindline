@@ -8,7 +8,63 @@ the first two results were known by then.
 `python evidence/check_hashes.py` recomputes every frozen hash. Dated notes on what went wrong and was fixed are in
 [NOTES.md](../evidence/NOTES.md).
 
-## Setup
+## PHerc0211: prize text against papyrus that cannot show letters
+
+The rule is [RULE-0211.md](../evidence/RULE-0211.md), and [FROZEN-0211.md](../evidence/FROZEN-0211.md) lists the packs. The git
+history has the order: rule, pack hashes, votes, key, scores, for the first part and then for the main part. The two parts hold
+102 cards and took 1,224 answers from each judge. No answer failed, and every pack was VALID.
+
+![Six cards of the test](img/pherc0211.png)
+
+| Group | Cards | Claude CALLED | Claude UNDECIDED | Gemini CALLED | Gemini UNDECIDED |
+|---|---|---|---|---|---|
+| **Text**: the prize surface, its line-two surface, fitted winding w034 | 11 | 11 | 0 | 11 | 0 |
+| **Blank**: oblique cuts | 50 | 1 | 1 | 0 | 0 |
+| **Blank**: other face | 9 | 1 | 0 | 0 | 0 |
+| **Blank**: shuffled | 6 | 0 | 0 | 0 | 0 |
+| No bar: prize surface in the maps of four other ink models | 8 | 6 | 1 | 6 | 0 |
+| No bar: windings w032, w033, w035, w036 | 4 | 2 | 1 | 1 | 2 |
+| No bar: 15 voxels off w032, w034, w036 | 6 | 3 | 0 | 0 | 2 |
+
+Both judges pass both bars: at least 9 of 11 text cards with each surface called, and at most 5% of the blank cards called.
+
+- **False calls.** Claude called 2 of 65 blank cards (3%, exact 95% interval 0.4% to 10.7%). Gemini called 0 of 65 (0% to 5.5%).
+  The intervals treat the cards as independent. They are not quite: some cuts share a winding, so the true intervals are wider.
+- **The two wrong cards.** `cut64` is a cut with two bright bands of blobs (12 yes of 12). `w032rev` is the other face of w032,
+  with grid-like marks at one end (11 of 12). Gemini gave them 0 and 1 yes. A window that both judges call is safer than a
+  window that one judge calls, but we did not set that rule before the votes.
+- **Detection was the easy half.** The 11 text cards are views of one written area, and the ink is strong in this map.
+- **The judge depends on the ink map.** The prize text was called in the maps of Argus V3, Reader v3 and Reader v4. It was not
+  called in the ink9um map.
+- **No new writing.** The rule lists the contents of w032, w033, w035 and w036 as unknown. After the votes we measured where the
+  prize surface lies. Its left part is on w034, and its right third is nearest to w032. So the CALLED card of w032 shows the
+  prize text again. The other windings are about one sheet from it, and we claim nothing about them.
+
+### `blindline scan` on the same scroll
+
+We ranked both faces of windings w032 to w036 (`evidence/pherc0211/scan_ranks.py`), then judged every scan with Claude.
+The ranking was done before the main votes, and the judging after they were pushed.
+
+| Ranker | Windows ranked | Places of the prize windows on w034 | First place |
+|---|---|---|---|
+| ScrollRank | 56 | 2, 3, 4, 5, 6 and 16 | w033, one sheet from the prize surface |
+| line_find | 30 | 1 | the prize line |
+
+A winding is smaller than one card, so each scan had two cards, one for each face, and nothing fell below the cut. All five
+packs were VALID, and each scan took about 55 seconds with 8 parallel calls. This shows that the steps work together. It does not test the choice of
+windows on a large map.
+
+| Winding | Reading face | Other face |
+|---|---|---|
+| w032 | CALLED (part of the prize text) | **CALLED, wrong** (the same card as `w032rev`) |
+| w033 | UNDECIDED | QUIET |
+| w034 | CALLED (the prize text) | QUIET |
+| w035 | CALLED (contents unknown) | QUIET |
+| w036 | QUIET | QUIET |
+
+![The page that the scan writes for winding w034](img/scan_w034.png)
+
+## Setup of the first check
 
 - **Maps.** Argus V3 rot (MIT), run on the published surfaces of PHerc0306B and PHerc0343 and on PHerc1447 w058, all
   8.64 µm scans of the Vesuvius Challenge open data. Both faces of each.
@@ -125,6 +181,8 @@ model, so this does not explain the gap. It also leaves open whether the control
 | grid check, 32 cards × 4 states × 2 | 256 | 256 | 256 | 256 |
 | **total answers** | **462** | **462** | **461** | **461** |
 
+The PHerc0211 test used 1,224 answers of each of its two judges, and the five scans 480 answers of Claude.
+
 Every Codex call gave an answer on its first attempt. The Codex journals hold the whole raw reply of each call. The
 Claude and Gemini journals kept only the last 300 characters.
 
@@ -140,6 +198,7 @@ python evidence/recount.py evidence/keys/validation.key.json evidence/votes/vali
 python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-G.jsonl 2
 python evidence/recount.py evidence/keys/validation.key.json evidence/votes/validation-codexA.jsonl 3
 python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-codexB.jsonl 2
+python evidence/pherc0211/score.py C                 # the PHerc0211 test; G for Gemini
 ```
 
 The recount needs only the votes and the key. The card files are derived scroll images (CC BY-NC 4.0) and are not in
