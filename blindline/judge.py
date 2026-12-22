@@ -5,17 +5,18 @@ Backends (the key is read from the environment, never from a file or the command
 - ``openai``    OPENAI_API_KEY, the Responses API
 - ``anthropic`` ANTHROPIC_API_KEY, the Messages API
 - ``gemini``    GEMINI_API_KEY (or GOOGLE_API_KEY), generateContent
-- ``command``   any program: a template with ``{image}`` (the card's path), ``{prompt_file}`` and ``{prompt}``; the
-                last JSON object with a boolean ``line`` in its standard output is the answer. Use it for a local
+- ``command``   any program: a template with ``{image}`` (the card's path), ``{prompt_file}`` and ``{prompt}``; its
+                standard output must be the JSON answer and nothing else (see ``parse_answer``). Use it for a local
                 model or an agent CLI.
 
 Every answer goes to a journal (JSON lines). A rerun skips the jobs that already have an answer, so a stopped run can
-be filled. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
+be filled. A journal belongs to one pack and one judge: a run refuses a journal with another's votes. The judge gets the card's pixels and the fixed prompt only: no name, no role, no map.
 """
 from __future__ import annotations
 
 import base64
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import random
@@ -44,23 +45,31 @@ STOP_RE = re.compile(r"\b(401|403|unauthori[sz]ed|invalid api key|permission den
                      re.I)
 
 
+FENCE_RE = re.compile(r"^```(?:json)?[ \t]*\n(.*?)\n?```[ \t]*(?:\n|$)", re.S)
+
+
 def parse_answer(text: str):
-    """The last JSON object in ``text`` that has a boolean ``line``; None if there is none."""
+    """The answer when the reply is one JSON object with a boolean ``line`` and nothing else; None otherwise.
+
+    A code fence around the object is allowed. After it, only JSON objects without ``line`` may follow (an adapter's
+    note on the model it used). Any other text voids the reply: a refusal may quote an example answer.
+    """
     if not isinstance(text, str):
         return None
-    dec = json.JSONDecoder()
-    found = None
-    i = text.find("{")
-    while i != -1:
-        try:
-            obj, end = dec.raw_decode(text, i)
-        except ValueError:
-            i = text.find("{", i + 1)
+    text = FENCE_RE.sub(lambda m: m.group(1) + "\n", text.strip(), count=1)
+    dec, objs, i = json.JSONDecoder(), [], 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
             continue
-        if isinstance(obj, dict) and isinstance(obj.get("line"), bool):
-            found = obj
-        i = text.find("{", end if end > i else i + 1)
-    return found
+        try:
+            obj, i = dec.raw_decode(text, i)
+        except ValueError:
+            return None
+        objs.append(obj)
+    if not objs or not all(isinstance(o, dict) for o in objs) or any("line" in o for o in objs[1:]):
+        return None
+    return objs[0] if isinstance(objs[0].get("line"), bool) else None
 
 
 def _post(url: str, body: dict, headers: dict) -> dict:
@@ -185,6 +194,28 @@ def make_backend(name: str, model: str | None, cmd: str | None) -> Backend:
     return BACKENDS[name](model=model, cmd=cmd)
 
 
+def judge_id(backend: Backend) -> str:
+    """A short hash of the backend, model and command: votes of two judges must never share a journal."""
+    return hashlib.sha256(json.dumps([backend.name, backend.model, backend.cmd]).encode()).hexdigest()[:12]
+
+
+def check_journal(journal: str, pack_sha256: str, judge: str | None = None) -> None:
+    """Refuse a journal with votes of another pack, or of more than one judge. Lines without these fields (written
+    before the fields existed) are not checked."""
+    judges = {judge} if judge else set()
+    if os.path.exists(journal):
+        for line in open(journal):
+            if not line.strip():
+                continue
+            j = json.loads(line)
+            if j.get("pack_sha256", pack_sha256) != pack_sha256:
+                raise ValueError(f"{journal} holds votes of another pack; use a new journal")
+            if j.get("judge"):
+                judges.add(j["judge"])
+    if len(judges) > 1:
+        raise ValueError(f"{journal} holds votes of another judge (backend, model or command); use a new journal")
+
+
 def answered(journal: str) -> set:
     done = set()
     if os.path.exists(journal):
@@ -210,6 +241,8 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
     meta = verify(pack_dir)
     prompt = open(PROMPT).read().strip()
     jobs = jobs_of(meta, k, seed=int(meta["pack_sha256"][:8], 16))
+    judge = judge_id(backend)
+    check_journal(journal, meta["pack_sha256"], judge)
     done = answered(journal)
     todo = [j for j in jobs if j not in done]
     if limit is not None:
@@ -241,6 +274,7 @@ def run(pack_dir: str, journal: str, backend: Backend, k: int, workers: int = 4,
                 ans, raw, err = None, "", f"{type(e).__name__}: {e}"
             write({"state": s, "card": cid, "pass": p, "attempt": attempt, "answer": ans, "error": err,
                    "backend": backend.name, "model": backend.model, "label": label,
+                   "pack_sha256": meta["pack_sha256"], "judge": judge,
                    "seconds": round(time.time() - t0, 1), "raw_tail": (raw or "")[-300:]})
             if ans is not None:
                 with lock:
