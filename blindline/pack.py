@@ -81,7 +81,8 @@ def check_spec(spec: dict) -> None:
         raise ValueError("spec: 'levels_from' must name an unshuffled card of the pack")
 
 
-def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> dict:
+def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None, loaded: dict | None = None) -> dict:
+    """``loaded``: maps that the caller has already read, by name. They are used as they are and not read again."""
     check_spec(spec)
     pack_dir, key_dir = os.path.abspath(pack_dir), os.path.abspath(key_dir)
     if key_dir == pack_dir or key_dir.startswith(pack_dir + os.sep):
@@ -94,7 +95,7 @@ def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> d
     mm = tuple(spec.get("window_mm", C.WINDOW_MM))
     um = float(spec.get("pixel_um", C.PIXEL_UM))
     wpx = C.window_px(um, mm)
-    maps = {k: load_map(v["path"], v.get("tifxyz")) for k, v in spec["maps"].items()}
+    maps = {k: (loaded or {}).get(k) or load_map(v["path"], v.get("tifxyz")) for k, v in spec["maps"].items()}
 
     raw = {}
     for c in spec["cards"]:

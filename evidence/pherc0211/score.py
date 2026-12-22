@@ -53,6 +53,9 @@ def main(judge):
         r, status = pack_rows(part, judge)
         print(f"0211-{part}: {status}")
         rows += r
+        if part == "pilot" and any(s == "NO READING" for _, _, s in r):
+            print("\nNO READING")
+            return 2
         missed = [a for a, _, s in r if a in ("v9_a", "v9_f") and s != "CALLED"]
         if part == "pilot" and status == "VALID" and missed:
             print(f"\nSTOP: the first part missed known text: {missed}. The main part does not count for this judge.")

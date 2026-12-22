@@ -127,7 +127,39 @@ def test_scan_does_not_count_a_dropped_card_as_judged(world, ranked_path, tmp_pa
     assert cli.main(args(world, tmp_path / "s", "--top", "2")) == 0
     sc = json.load(open(tmp_path / "s" / "scan.json"))
     assert [c["name"] for c in sc["cards"]] == ["W01"] and {r["card"] for r in sc["ranked"]} == {"W01", None}
-    assert "of the 1 windows it saw" in open(tmp_path / "s" / "scan.html").read()
+    assert "of the 1 windows it judged" in open(tmp_path / "s" / "scan.html").read()
+
+
+def test_scan_builds_the_cards_from_the_map_it_ranked(world, ranked_path, tmp_path, monkeypatch):
+    path = tmp_path / "m.npy"
+    np.save(path, np.load(world / "text_face.npy"))
+    real = N.choose
+
+    def choose(ranked, maps, wpx, top):            # the file changes after it was ranked
+        np.save(path, np.load(world / "blank_face.npy"))
+        return real(ranked, maps, wpx, top)
+    monkeypatch.setattr(N, "choose", choose)
+    a = args(world, tmp_path / "s", "--top", "1")
+    a[1] = str(path)
+    assert cli.main(a) == 0
+    got = {c["name"]: c for c in json.load(open(tmp_path / "s" / "report" / "report.json"))["cards"]}
+    assert got["W01"]["map"] == "face" and got["W01"]["verdict"] == "CALLED"
+
+
+def test_scan_does_not_count_a_card_without_answers_as_judged(world, ranked_path, tmp_path, monkeypatch):
+    real = N.S.score
+
+    def score(*a):                                 # W02 lost one answer
+        res = real(*a)
+        for r in res["cards"]:
+            if r["name"] == "W02":
+                r["answers"], r["verdict"] = [0, 1, 1, 1], "NO READING"
+        return res
+    monkeypatch.setattr(N.S, "score", score)
+    assert cli.main(args(world, tmp_path / "s", "--top", "2")) == 0
+    sc, page = json.load(open(tmp_path / "s" / "scan.json")), open(tmp_path / "s" / "scan.html").read()
+    left = sum(r["card"] != "W01" for r in sc["ranked"])
+    assert "of the 1 windows it judged" in page and f"{left} of the {len(sc['ranked'])} ranked windows were not judged" in page
 
 
 def test_scan_without_the_ranker_says_so(world, tmp_path, monkeypatch):

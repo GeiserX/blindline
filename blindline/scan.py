@@ -206,22 +206,24 @@ def _overview(m, cards, verdicts, wpx) -> str:
 
 def write_page(path: str, res: dict, scan: dict, maps: dict, pack_dir: str) -> None:
     e = html.escape
-    n = {s: sum(1 for r in scan["ranked"] if r["status"] == s) for s in ("judged", "covered", "not judged")}
     rows = {r["name"]: r for r in res["cards"]}
+    seen = {c["name"] for c in scan["cards"] if sum(rows[c["name"]]["answers"]) == 4 * res["k"]}      # not those with missing answers
+    n = {s: sum(1 for r in scan["ranked"] if r["status"] == s and r["card"] in seen) for s in ("judged", "covered")}
+    n["not judged"] = len(scan["ranked"]) - sum(n.values())
     wpx = scan["window_px"]
     first = {r["card"]: r for r in scan["ranked"] if r["status"] == "judged"}
     verdict = {c["name"]: rows[c["name"]]["verdict"] for c in scan["cards"]}
     called = [c for c in scan["cards"] if verdict[c["name"]] == "CALLED"]
     if res["status"] == "VALID":
         head = (f"<b>Pack VALID.</b> The judge called every known line that is a gate and stayed quiet on every gate control. It called "
-                f"{len(called)} of the {len(scan['cards'])} windows it saw.")
+                f"{len(called)} of the {len(seen)} windows it judged.")
     else:
         head = (f"<b>Pack {e(res['status'])}: no reading.</b> The controls did not hold or answers are missing, so this "
                 "scan says nothing about any window.")
     p = [f"<!doctype html><meta charset=utf-8><title>blindline scan</title><style>{CSS}</style><h1>blindline scan</h1>",
          f"<p class=b>{head}</p>",
          f"<p class=b><b>{n['not judged']} of the {len(scan['ranked'])} ranked windows were not judged.</b> "
-         f"{'They ranked below the cut, or their card had too little surface' if n['not judged'] else 'None ranked below the cut'} "
+         f"{'They ranked below the cut, or their card has too little surface or lacks answers' if n['not judged'] else 'None ranked below the cut'} "
          f"({scan['top']} cards). "
          f"{n['covered']} more lie inside a judged card. A window that was not judged is not "
          "blank: nobody looked at it. The ranker can also place writing below the cut. "
@@ -297,7 +299,7 @@ def scan(face: str, other: str, known_path: str, out: str, um: float, top: int, 
             raise ValueError("the ranker found no window on either face")
         cards = choose(ranked, maps, wpx, top)
         spec = build_spec(known, os.path.dirname(os.path.abspath(known_path)), paths, um, cards)
-        P.build(spec, pack, key)
+        P.build(spec, pack, key, loaded=maps)      # the maps that were ranked, also if a file changes meanwhile
         with open(os.path.join(key, "key.json")) as f:
             void = {v["name"] for v in json.load(f)["void"]}      # the pack left these out: too little mapped surface
         cards = [c for c in cards if c["name"] not in void]

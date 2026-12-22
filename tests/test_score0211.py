@@ -75,6 +75,8 @@ def test_a_failed_gate_gives_no_reading(run, bad):
 def test_a_missing_answer_gives_no_reading(run):
     assert run(drop={("cut05", 2, 3)})[0] == 2
     assert run(drop={("R", 0, 1)})[0] == 2
+    r, out = run(drop={("v9_a", 0, 1)})      # incomplete, not a miss of known text
+    assert r == 2 and "STOP" not in out
 
 
 @pytest.mark.parametrize("part", ["pilot", "main"])

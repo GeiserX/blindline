@@ -108,6 +108,7 @@ def main():
                              o.timeout)
     clean, broken = readable(out)
     messages, other, errors, model, usage = read_events(clean)
+    sys.stdout.reconfigure(errors="backslashreplace")   # a letter that the locale lacks must not lose the answer
     print("\n".join(messages))
     if other or broken or code != 0 or not messages:
         sys.stderr.write("\n".join([readable(err)[0]] + errors) + "\n")
