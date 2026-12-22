@@ -40,3 +40,14 @@
   The journals keep only the last 300 characters of each reply. Of the 920 counted answers, 304 replies fit in full,
   and each is the answer and nothing else. The other 616 end with their answer, but the record cannot rule out text
   before it. No vote, key, card, bar or score changed.
+- **2026-12-22, the added Codex backend.** The rule is [RULE-codex.md](RULE-codex.md). It was pushed before the first
+  counted vote, and the votes were pushed before any score.
+  - Before the votes, one test call checked the flags of the CLI, and nine probe calls per account checked that it
+    answers. All used a made-up noise image, and none is a vote.
+  - Account A judged from 11:18 to 11:38 UTC, and account B from 11:38 to 11:57 UTC. All 920 counted calls gave an
+    answer on the first attempt. None had a tool call or an error, and no reply needed anything removed.
+  - The smoke card was the same for both accounts, and both answered `line: true`.
+  - Both arms ran the same command, so their journals carry the same `judge` value. The `label` field and the file name
+    tell the accounts apart.
+  - From this backend on, a journal keeps the whole raw reply (`raw`). The older journals have `raw_tail`, the last 300
+    characters.

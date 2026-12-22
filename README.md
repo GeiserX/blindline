@@ -41,9 +41,9 @@ each call in an empty temporary folder, so give the script by its absolute path 
 2. `blindline pack spec.json --pack P --key K`. Give the judge `P` only. Do not open `K` until every vote is saved.
 3. `blindline judge P --backend gemini --model <model> --k 3 --journal votes.jsonl` with `GEMINI_API_KEY` set.
    `openai` and `anthropic` read `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`. `command` runs any program, for example
-   the Claude Code and Antigravity CLI adapters in `examples/cli_judges/`.
+   the Claude Code, Antigravity and Codex CLI adapters in `examples/cli_judges/`.
    The `openai`, `anthropic` and `gemini` backends are tested only against mock responses and have not made a live
-   call yet. All the evidence below came through the two CLI adapters.
+   call yet. All the evidence below came through the three CLI adapters.
 4. `blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report` writes `report.md`, `cards.csv` and
    `report.json`.
 
@@ -52,23 +52,28 @@ no-data mask (`"tifxyz": "segment_dir"` in the spec).
 
 **Warning:** run the known-line controls on your own setup before you trust any result. In our earlier work, the
 same model name and settings, run through two accounts in the same hours, gave 200/200 and 72/200 on one known line.
-We do not know why. A pack whose controls fail gives no reading.
+We do not know why, and the gap did not come back on the public cards below. A pack whose controls fail gives no
+reading.
 
 ## Evidence on public data
 
 Full record: [docs/evidence.md](docs/evidence.md). The rule ([evidence/RULE.md](evidence/RULE.md)) was
 committed before the first counted vote, and the votes before each key. We worked in a private repository and
-published it afterwards with those commits unchanged. Two backends ran: Claude `claude-opus-5-5` and Gemini `gemini-4-neon-medium`,
-each through its CLI. The maps are Argus V3 rot maps of three scrolls.
+published it afterwards with those commits unchanged. Two backends ran first: Claude `claude-opus-5-5` and Gemini
+`gemini-4-neon-medium`, each through its CLI. The maps are Argus V3 rot maps of three scrolls.
 
-| Check | Claude | Gemini |
-|---|---|---|
-| Known-text windows called (306B, 343, 1447 w058) | 3 of 3 | 3 of 3 |
-| Blank and shuffled cards quiet (other face, phase, block, no-label window) | 11 of 11 | 11 of 11 |
-| Answers: yes on the 6 text cards (3 known windows, 3 shifted copies) / yes on the 11 blank cards | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 |
-| Grid check, 28 windows: text windows called | 10 of 10 | 10 of 10 |
-| Grid check: same-face blank or partial windows quiet (w058 only) | 4 of 4 | 4 of 4 |
-| Grid check: other-face windows quiet | 14 of 14 | 14 of 14 |
+We added Codex (`gpt-6.3-astra`, effort high) after those results were known and the keys were public. It ran on the
+same card files through two accounts, under its own rule ([evidence/RULE-codex.md](evidence/RULE-codex.md)). The judge
+sees only the card and the prompt.
+
+| Check | Claude | Gemini | Codex, account A | Codex, account B |
+|---|---|---|---|---|
+| Known-text windows called (306B, 343, 1447 w058) | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| Blank and shuffled cards quiet (other face, phase, block, no-label window) | 11 of 11 | 11 of 11 | 11 of 11 | 11 of 11 |
+| Answers: yes on the 6 text cards (3 known windows, 3 shifted copies) / yes on the 11 blank cards | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 | 72 of 72 / 0 of 132 |
+| Grid check, 28 windows: text windows called | 10 of 10 | 10 of 10 | 10 of 10 | 10 of 10 |
+| Grid check: same-face blank or partial windows quiet (w058 only) | 4 of 4 | 4 of 4 | 3 of 4, 1 undecided | 3 of 4, 1 undecided |
+| Grid check: other-face windows quiet | 14 of 14 | 14 of 14 | 14 of 14 | 14 of 14 |
 
 What this does **not** show:
 
@@ -82,6 +87,7 @@ What this does **not** show:
 - Hidden papyrus is not blank papyrus. If you mask part of a map before you cut the cards, a quiet window says nothing
   about the masked part. In our own tests a mask was enough to make a known line unreadable. Put the same mask on a
   known line and check that the judge still calls it.
+- No judge failed here. These packs do not show the controls catching a bad judge on real cards.
 - A grid check, not a search. The maps are small published surfaces. There is no measure here of recall over a
   whole scroll.
 

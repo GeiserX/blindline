@@ -3,6 +3,8 @@
 Everything here can be checked from the files in `evidence/`. The rule ([RULE.md](../evidence/RULE.md)) was
 committed before the first counted vote. The votes of each pack were committed before its key was opened. We worked in a
 private repository and published it afterwards with those commits unchanged, so the order is in the git history.
+The Codex backend came later, with its own rule ([RULE-codex.md](../evidence/RULE-codex.md)). The keys were public and
+the first two results were known by then.
 `python evidence/check_hashes.py` recomputes every frozen hash. Dated notes on what went wrong and was fixed are in
 [NOTES.md](../evidence/NOTES.md).
 
@@ -12,8 +14,11 @@ private repository and published it afterwards with those commits unchanged, so 
   8.64 µm scans of the Vesuvius Challenge open data. Both faces of each.
 - **Backends.** Claude `claude-opus-5-5` through the Claude Code CLI, with the image attached to the message and every
   tool off. Gemini `gemini-4-neon-medium` through the Antigravity CLI. That CLI cannot attach images, so the model
-  opens the card with one file read, and any other tool use voids the answer. Same prompt for both (SHA-256
+  opens the card with one file read, and any other tool use voids the answer. Same prompt for every backend (SHA-256
   `b2aed9fa…`).
+- **Added backend.** Codex `gpt-6.3-astra` at effort high through the Codex CLI, with the image attached and 15 tool
+  features plus web search off. It ran through two accounts, as two separate arms. The CLI does not report which model
+  answered, so this is the model we asked for.
 - **Packs.** A validation pack of 17 cards (K = 3) and a grid check of 32 cards (K = 2), each in 4 states.
 
 ## What each known window had already seen
@@ -34,32 +39,37 @@ Three known-text windows have four controls each. w058 also has a window with no
 ![343](img/validation_343.png)
 ![w058](img/validation_058.png)
 
-| Card | What | Claude, yes per state (of 3) | Gemini, yes per state (of 3) |
-|---|---|---|---|
-| T306, T343, T058 | known-text window, reading face (gate) | 3, 3, 3, 3 each | 3, 3, 3, 3 each |
-| T306q, T343q, T058q | moved a quarter window right (about 75% shared with its pair, reported only) | 3, 3, 3, 3 each | 3, 3, 3, 3 each |
-| K306, K343, K058 | the same window, other face (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
-| P306, P343, P058 | phases shuffled (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
-| B306, B343, B058 | 36 px blocks shuffled (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
-| N058, N058o | w058 window with no label pixels, both faces (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
+The figures show the counts of Claude and Gemini. All four columns of this table are the same.
 
-Both backends called 3 of 3 known windows, and both kept 11 of 11 blank or shuffled cards quiet. In answers that is 72 of 72 yes on text cards and 0 of 132 on the rest, per backend. Repeated answers on one card are not
-independent, so we give no interval.
+| Card | What | Claude, yes per state (of 3) | Gemini, yes per state (of 3) | Codex A, yes per state (of 3) | Codex B, yes per state (of 3) |
+|---|---|---|---|---|---|
+| T306, T343, T058 | known-text window, reading face (gate) | 3, 3, 3, 3 each | 3, 3, 3, 3 each | 3, 3, 3, 3 each | 3, 3, 3, 3 each |
+| T306q, T343q, T058q | moved a quarter window right (about 75% shared with its pair, reported only) | 3, 3, 3, 3 each | 3, 3, 3, 3 each | 3, 3, 3, 3 each | 3, 3, 3, 3 each |
+| K306, K343, K058 | the same window, other face (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
+| P306, P343, P058 | phases shuffled (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
+| B306, B343, B058 | 36 px blocks shuffled (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
+| N058, N058o | w058 window with no label pixels, both faces (gate) | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each | 0, 0, 0, 0 each |
+
+Every backend called 3 of 3 known windows and kept 11 of 11 blank or shuffled cards quiet, and so did both Codex
+accounts. In answers that is 72 of 72 yes on text cards and 0 of 132 on the rest, per column. Repeated answers on one
+card are not independent, so we give no interval.
 
 ## Grid check
 
 Each of the six maps is cut into a full grid of windows, half a window apart. That gives 28 targets. The pack adds 2
 known lines and 2 other faces as gates. The truth of each window was written before any vote (`evidence/specs/search.truth.json`).
-Both packs were VALID.
+The pack was VALID in all four columns.
 
-| Windows | Count | Claude CALLED | Gemini CALLED |
-|---|---|---|---|
-| text (on the known window, or with at least 1% label pixels) | 10 | 10 | 10 |
-| same face, no label pixels (w058 only) | 2 | 0 | 0 |
-| same face, partial (under 1% label pixels, w058) | 2 | 0 | 0 |
-| other face | 14 | 0 | 0 |
+| Windows | Count | Claude CALLED | Gemini CALLED | Codex A CALLED | Codex B CALLED |
+|---|---|---|---|---|---|
+| text (on the known window, or with at least 1% label pixels) | 10 | 10 | 10 | 10 | 10 |
+| same face, no label pixels (w058 only) | 2 | 0 | 0 | 0 | 0 |
+| same face, partial (under 1% label pixels, w058) | 2 | 0 | 0 | 0 (1 UNDECIDED) | 0 (1 UNDECIDED) |
+| other face | 14 | 0 | 0 | 0 | 0 |
 
-No blank or partial window was called by either backend. Claude gave 2 stray "no" answers on text windows (1 of 2 in
+No blank or partial window was called. The partial window `s058r_0100` was UNDECIDED on both Codex accounts, with 3 yes
+of 8 on each (0, 1, 1, 1 and 1, 1, 0, 1 per state). Claude and Gemini kept it quiet. Codex gave stray "no" answers on
+text windows too: 3 through account A and 2 through account B. All of those windows were still CALLED. Claude gave 2 stray "no" answers on text windows (1 of 2 in
 one state each). Both windows were still CALLED.
 
 ![w058 grid](img/grid_058.png)
@@ -80,7 +90,7 @@ square windows) on the same six maps (`evidence/scrollrank_check.py`, rows in `e
 | 1447 w058 | 86 | 23 | 1 | 0 |
 
 Within each reading face, ScrollRank put a text window first on all three maps. Pooled over both faces of 306B, its
-top window was on the other face. The blindline grid covers that whole face, and both backends judged all its windows
+top window was on the other face. The blindline grid covers that whole face, and every backend judged all its windows
 quiet (`s306o_0000`, `s306o_0001`, and the gate R306). The
 validation gate K306 on that face was quiet too. The two tools do different jobs: ScrollRank orders many windows cheaply, and blindline
 checks the top of that order under controls. blindline ships no ranker of its own and reads ScrollRank's
@@ -103,14 +113,20 @@ windows only.
 Both accounts ran the same model name and settings, in the same hours, on the same card files. We do not know why
 they differ. The lesson for users: run the known-line controls on your own setup before you trust any result.
 
+On the public cards above, the same two accounts gave the same verdict on every card. Those cards come from another ink
+model, so this does not explain the gap. It also leaves open whether the controls of these packs would catch it.
+
 ## Votes used
 
-| Pack | Claude | Gemini |
-|---|---|---|
-| smoke (outside results) | 2 | 2 |
-| validation, 17 cards × 4 states × 3 | 204 | 204 |
-| grid check, 32 cards × 4 states × 2 | 256 | 256 |
-| **total answers** | **462** | **462** |
+| Pack | Claude | Gemini | Codex A | Codex B |
+|---|---|---|---|---|
+| smoke (outside results) | 2 | 2 | 1 | 1 |
+| validation, 17 cards × 4 states × 3 | 204 | 204 | 204 | 204 |
+| grid check, 32 cards × 4 states × 2 | 256 | 256 | 256 | 256 |
+| **total answers** | **462** | **462** | **461** | **461** |
+
+Every Codex call gave an answer on its first attempt. The Codex journals hold the whole raw reply of each call. The
+Claude and Gemini journals kept only the last 300 characters.
 
 Gemini also made 2 attempts that gave no answer, both retried: one CLI error, and one answer discarded because the
 model ran a shell command beside its read of the card. Before any counted vote, two launches failed on tool bugs. They wrote no answers and
@@ -122,6 +138,8 @@ are described in NOTES.md.
 python evidence/check_hashes.py                      # every frozen hash
 python evidence/recount.py evidence/keys/validation.key.json evidence/votes/validation-C.jsonl 3
 python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-G.jsonl 2
+python evidence/recount.py evidence/keys/validation.key.json evidence/votes/validation-codexA.jsonl 3
+python evidence/recount.py evidence/keys/search.key.json evidence/votes/search-codexB.jsonl 2
 ```
 
 The recount needs only the votes and the key. The card files are derived scroll images (CC BY-NC 4.0) and are not in
