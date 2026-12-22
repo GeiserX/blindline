@@ -1,0 +1,14 @@
+name,role,gate,truth,map,y0,x0,transform,s0,s1,s2,s3,hits,verdict
+G306,green,True,text,l306__argusrot__fwd,-28,1978,none,3,3,3,3,4,called
+R306,red,True,blank,l306__argusrot__rev,-28,1978,none,0,0,0,1,0,quiet
+G343,green,True,text,l343__argusrot__rev,267,380,none,3,3,3,3,4,called
+R343,red,True,blank,l343__argusrot__fwd,267,380,none,0,0,0,0,0,quiet
+v9_a,target,False,text,v9,0,0,none,3,3,3,3,4,CALLED
+v9_f,target,False,text,v9,145,837,none,3,3,3,3,4,CALLED
+phase_v9,target,False,blank,v9,72,418,phase,0,0,0,0,0,QUIET
+block_v9,target,False,blank,v9,72,418,block,0,0,0,0,0,QUIET
+v9rev_b,target,False,blank,v9rev,72,418,none,0,0,0,0,0,QUIET
+cut01,target,False,blank,cut01,0,0,none,0,0,0,0,0,QUIET
+cut02,target,False,blank,cut02,0,0,none,0,0,0,0,0,QUIET
+cut03,target,False,blank,cut03,0,0,none,0,0,0,0,0,QUIET
+cut04,target,False,blank,cut04,0,0,none,0,0,0,0,0,QUIET

@@ -1,0 +1,454 @@
+{
+ "status": "VALID",
+ "k": 3,
+ "hit_bar": 3,
+ "quiet_max": 1,
+ "pack_sha256": "bbef5f4a2704036c714f0cd560614d630e000417546ba3165ab67d9b8edd34ad",
+ "prompt_sha256": "b2aed9faaf38b5ef933aa7e2c0a21142923f72cd0f7228bd34945ff56717e715",
+ "answers": 156,
+ "missing": 0,
+ "cards": [
+  {
+   "name": "G306",
+   "role": "green",
+   "gate": true,
+   "map": "l306__argusrot__fwd",
+   "yx": [
+    -28,
+    1978
+   ],
+   "transform": "none",
+   "truth": "text",
+   "id": "5a4cf9f4f94d",
+   "yes": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 4,
+   "quiet": false,
+   "yes_by_view": {
+    "as map": 3,
+    "turned 180": 3,
+    "mirrored": 3,
+    "flipped": 3
+   },
+   "verdict": "called"
+  },
+  {
+   "name": "R306",
+   "role": "red",
+   "gate": true,
+   "map": "l306__argusrot__rev",
+   "yx": [
+    -28,
+    1978
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "69e0f56ce6e8",
+   "yes": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 1,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "quiet"
+  },
+  {
+   "name": "G343",
+   "role": "green",
+   "gate": true,
+   "map": "l343__argusrot__rev",
+   "yx": [
+    267,
+    380
+   ],
+   "transform": "none",
+   "truth": "text",
+   "id": "7c254397b7d0",
+   "yes": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 4,
+   "quiet": false,
+   "yes_by_view": {
+    "as map": 3,
+    "turned 180": 3,
+    "mirrored": 3,
+    "flipped": 3
+   },
+   "verdict": "called"
+  },
+  {
+   "name": "R343",
+   "role": "red",
+   "gate": true,
+   "map": "l343__argusrot__fwd",
+   "yx": [
+    267,
+    380
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "46554b85c6e7",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "quiet"
+  },
+  {
+   "name": "v9_a",
+   "role": "target",
+   "gate": false,
+   "map": "v9",
+   "yx": [
+    0,
+    0
+   ],
+   "transform": "none",
+   "truth": "text",
+   "id": "a8c369f9b563",
+   "yes": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 4,
+   "quiet": false,
+   "yes_by_view": {
+    "as map": 3,
+    "turned 180": 3,
+    "mirrored": 3,
+    "flipped": 3
+   },
+   "verdict": "CALLED"
+  },
+  {
+   "name": "v9_f",
+   "role": "target",
+   "gate": false,
+   "map": "v9",
+   "yx": [
+    145,
+    837
+   ],
+   "transform": "none",
+   "truth": "text",
+   "id": "b3264cf431ff",
+   "yes": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 4,
+   "quiet": false,
+   "yes_by_view": {
+    "as map": 3,
+    "turned 180": 3,
+    "mirrored": 3,
+    "flipped": 3
+   },
+   "verdict": "CALLED"
+  },
+  {
+   "name": "phase_v9",
+   "role": "target",
+   "gate": false,
+   "map": "v9",
+   "yx": [
+    72,
+    418
+   ],
+   "transform": "phase",
+   "truth": "blank",
+   "id": "05c3fdb0be92",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "block_v9",
+   "role": "target",
+   "gate": false,
+   "map": "v9",
+   "yx": [
+    72,
+    418
+   ],
+   "transform": "block",
+   "truth": "blank",
+   "id": "aa669a790add",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "v9rev_b",
+   "role": "target",
+   "gate": false,
+   "map": "v9rev",
+   "yx": [
+    72,
+    418
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "cf81943d5340",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "cut01",
+   "role": "target",
+   "gate": false,
+   "map": "cut01",
+   "yx": [
+    0,
+    0
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "5636d0bb4345",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "cut02",
+   "role": "target",
+   "gate": false,
+   "map": "cut02",
+   "yx": [
+    0,
+    0
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "f4bad3548459",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "cut03",
+   "role": "target",
+   "gate": false,
+   "map": "cut03",
+   "yx": [
+    0,
+    0
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "711182310466",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  },
+  {
+   "name": "cut04",
+   "role": "target",
+   "gate": false,
+   "map": "cut04",
+   "yx": [
+    0,
+    0
+   ],
+   "transform": "none",
+   "truth": "blank",
+   "id": "e8674846b867",
+   "yes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "answers": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "hits": 0,
+   "quiet": true,
+   "yes_by_view": {
+    "as map": 0,
+    "turned 180": 0,
+    "mirrored": 0,
+    "flipped": 0
+   },
+   "verdict": "QUIET"
+  }
+ ]
+}

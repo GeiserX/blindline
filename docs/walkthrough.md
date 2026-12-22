@@ -64,6 +64,9 @@ The controls do these jobs:
 | red: block shuffle (36 px blocks) | the judge answers from letter-sized marks without rows |
 | red: a blank window | the judge calls ordinary papyrus texture |
 
+A card with less than 30% of its area mapped is dropped as void, and `key.json` lists it under `void`. To judge a low
+strip on purpose, set `"min_share"` on that card.
+
 ## 4. Build, judge, score
 
 ```sh
@@ -76,6 +79,11 @@ blindline score P --key K/key.json --journal votes.jsonl --k 3 --out report
 journal, and a rerun fills only what is missing. Use one journal per pack and per judge: a journal with the votes of
 another pack, backend, model or command is refused. The reply must be the JSON answer and nothing else. A login or
 quota error stops the run. `blindline verify P` checks every card file against `P/pack.json`.
+
+- `gemini`, `openai` and `anthropic` read `GEMINI_API_KEY`, `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
+- `command` runs any program, in an empty temporary folder. Give your script by its absolute path.
+- The journal keeps the whole reply or error output of every call. Read it before you share it, because a CLI can print
+  private paths or account details.
 
 ## 5. The bars
 

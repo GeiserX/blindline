@@ -59,3 +59,24 @@
   - A journal now holds one label only, so the votes of two accounts cannot mix under different labels. The four
     counted journals already had one label each.
   - `recount.py` and the exit code of `score` now need every answer, also those of the targets.
+- **2026-12-22, the PHerc0211 test.** The rule is [RULE-0211.md](RULE-0211.md). No vote, card, bar or score changed after it
+  was made.
+  - The 30% floor for mapped area dropped five cards that the rule names. We added `min_share` before any vote on them.
+    [FROZEN-0211.md](FROZEN-0211.md) has the details.
+  - The rule calls the contents of w032, w033 and w035 unknown. They show parts of the prize text. We measured that after the
+    scores with `pherc0211/same_text.py`. The cards carried no bar, so no result changes.
+  - The strip on w034 that `scan_ranks.py` counts as prize area was fixed before the ranking. It leaves out the parts on the
+    other windings, so the count of prize windows near the top is too low.
+  - `scan` first ranked nothing on these windings, because ScrollRank's default window is 20 mm and they are 13 mm high.
+    `scan` now uses 10 mm on a narrow surface. We chose this before we saw a ranking of them.
+  - The card `w032rev`, wrongly CALLED in the test, was wrongly CALLED again in the scan.
+- **2026-12-22, after the PHerc0211 scores: faults found in a review.** No vote, card, bar or score changed.
+  - Our other-face maps of w032 to w036 used the offsets 8 to -7, not the exact reverse 7 to -8. So they are reversed and also
+    one voxel off. The other faces of the prize surfaces were exact. `make_maps.py` now uses the exact reverse.
+  - `render.py` looked for the data chunks of every third point only, and along one diagonal, so it left out a few chunks. We ran
+    all 51 finished cuts again with every chunk. Each widest crossing is the same to 0.001 mm, and no pixel was black for this
+    reason. A few pixels can still have lacked some of their 16 depth layers. While we fitted the five source windings to the
+    surface, 2% to 5% of the chunks were left out, so some points can sit a little off. The script is fixed, and the cards stay as judged.
+  - `score.py` could pass a judge on one part alone, or after a first part that missed known text. It now refuses both.
+  - `scan` checked a Zarr map by its path only, and counted a card without enough surface as judged. Both are fixed.
+  - The Codex adapter now discards a session that holds a broken byte, because the byte can hide a tool call.

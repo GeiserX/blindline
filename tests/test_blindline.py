@@ -157,6 +157,18 @@ def test_spec_needs_gate_controls(example, tmp_path):
         P.build(s2, str(tmp_path / "p"), str(tmp_path / "k"))
 
 
+def test_min_share_keeps_a_low_surface_only_where_it_is_set(example, tmp_path):
+    s = json.loads(json.dumps(example[1]))
+    t = next(c for c in s["cards"] if c["role"] == "green")
+    np.save(tmp_path / "low.npy", np.load(s["maps"][t["map"]]["path"])[:480])
+    s["maps"]["low"] = {"path": str(tmp_path / "low.npy")}
+    s["cards"] = [c for c in s["cards"] if c["role"] != "target"] + [
+        {"name": n, "role": "target", "map": "low", "yx": [-600, 0], **k} for n, k in (("a", {}), ("b", {"min_share": 0.2}))]
+    r = P.build(s, str(tmp_path / "p"), str(tmp_path / "k"))
+    key = json.load(open(tmp_path / "k" / "key.json"))
+    assert [v["name"] for v in key["void"]] == ["a"] and r["void"] == 1 and "b" in [c["name"] for c in key["cards"]]
+
+
 def test_gate_card_without_surface_is_void(example, tmp_path):
     _, spec = example
     s2 = json.loads(json.dumps(spec))
@@ -397,6 +409,38 @@ def test_codex_adapter_voids_a_reply_after_a_tool_call(tmp_path, extra):
     assert ans is None and "answer discarded" in raw and ANSWER in raw
 
 
+def codex_bytes(tmp_path, data, **env):
+    """Run codex_cli.py on a session of raw bytes."""
+    (tmp_path / "s.py").write_text(f"import sys\nsys.stdout.buffer.write({data!r})\n")
+    (tmp_path / "p.txt").write_text("p")
+    return subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--codex",
+                           f"{sys.executable} {tmp_path / 's.py'}", str(tmp_path / "c.png"), str(tmp_path / "p.txt")],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, **env))
+
+
+def test_codex_adapter_voids_a_session_with_a_broken_byte(tmp_path):
+    """The broken byte sits in the type of a tool event, which would otherwise pass unseen."""
+    tool = json.dumps(item("command_execution")).encode().replace(b"item.", b"it\xffem.")
+    r = codex_bytes(tmp_path, tool + b"\n" + json.dumps(item("agent_message", text=ANSWER)).encode() + b"\n")
+    assert r.returncode == 1 and "bytes that are not text" in r.stderr and ANSWER in r.stdout
+    assert "command_execution" in r.stderr  # the damaged event itself is kept
+
+
+def test_codex_adapter_reads_utf8_and_prints_under_any_locale(tmp_path, monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("codex_cli", os.path.join(EX, "cli_judges", "codex_cli.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    real, seen = subprocess.Popen, []
+    monkeypatch.setattr(m.subprocess, "Popen", lambda *a, **k: seen.append(k.get("encoding")) or real(*a, **k))
+    assert m.run([sys.executable, "-c", "print(1)"], 20)[0] == 0 and seen == ["utf-8"]
+    note = ANSWER.replace('"note":"', '"note":"\u03c0 ')
+    assert note != ANSWER
+    event = json.dumps(item("agent_message", text=note), ensure_ascii=False).encode()
+    r = codex_bytes(tmp_path, event + b"\n", PYTHONIOENCODING="latin-1")
+    assert r.returncode == 0 and J.parse_answer(r.stdout)["note"].startswith("\u03c0")
+
+
 def test_codex_adapter_voids_text_beside_the_answer(tmp_path):
     ans, raw = codex_judge(tmp_path, [item("agent_message", text="Let me look."), item("agent_message", text=ANSWER)])
     assert ans is None and "Let me look." in raw
@@ -423,6 +467,12 @@ def test_codex_adapter_timeout_keeps_the_reply_and_kills_the_whole_session(tmp_p
     assert '{"type":"item.comp' in r.stderr
     time.sleep(3)
     assert not late.exists()
+
+
+def test_codex_adapter_refuses_a_timeout_past_blindlines_own(tmp_path):
+    r = subprocess.run([sys.executable, os.path.join(EX, "cli_judges", "codex_cli.py"), "--model", "m", "--timeout", "700",
+                        "--codex", "true", "c.png", "p.txt"], capture_output=True, text=True)
+    assert r.returncode == 2 and "at most 570" in r.stderr and J.TIMEOUT > 570
 
 
 def test_a_call_that_stops_the_run_is_in_the_journal(example, tmp_path):

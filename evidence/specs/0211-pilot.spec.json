@@ -1,0 +1,181 @@
+{
+ "pixel_um": 9.362,
+ "seed": 20261225,
+ "levels_from": "G306",
+ "maps": {
+  "l306__argusrot__fwd": {
+   "path": "data/0211/known/l306__argusrot__fwd.npz",
+   "pixel_um": 8.64
+  },
+  "l306__argusrot__rev": {
+   "path": "data/0211/known/l306__argusrot__rev.npz",
+   "pixel_um": 8.64
+  },
+  "l343__argusrot__rev": {
+   "path": "data/0211/known/l343__argusrot__rev.npz",
+   "pixel_um": 8.64
+  },
+  "l343__argusrot__fwd": {
+   "path": "data/0211/known/l343__argusrot__fwd.npz",
+   "pixel_um": 8.64
+  },
+  "v9": {
+   "path": "data/0211/author/v9_studio.npz",
+   "pixel_um": 9.362
+  },
+  "v9rev": {
+   "path": "data/0211/v9_rev.npz",
+   "pixel_um": 9.362
+  },
+  "cut01": {
+   "path": "data/0211/cut01.npz",
+   "pixel_um": 9.362
+  },
+  "cut02": {
+   "path": "data/0211/cut02.npz",
+   "pixel_um": 9.362
+  },
+  "cut03": {
+   "path": "data/0211/cut03.npz",
+   "pixel_um": 9.362
+  },
+  "cut04": {
+   "path": "data/0211/cut04.npz",
+   "pixel_um": 9.362
+  }
+ },
+ "cards": [
+  {
+   "name": "G306",
+   "role": "green",
+   "map": "l306__argusrot__fwd",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "R306",
+   "role": "red",
+   "map": "l306__argusrot__rev",
+   "yx": [
+    -28,
+    1978
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "G343",
+   "role": "green",
+   "map": "l343__argusrot__rev",
+   "yx": [
+    267,
+    380
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "R343",
+   "role": "red",
+   "map": "l343__argusrot__fwd",
+   "yx": [
+    267,
+    380
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "v9_a",
+   "role": "target",
+   "map": "v9",
+   "yx": [
+    0,
+    0
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "v9_f",
+   "role": "target",
+   "map": "v9",
+   "yx": [
+    145,
+    837
+   ],
+   "truth": "text"
+  },
+  {
+   "name": "phase_v9",
+   "role": "target",
+   "map": "v9",
+   "yx": [
+    72,
+    418
+   ],
+   "truth": "blank",
+   "transform": "phase"
+  },
+  {
+   "name": "block_v9",
+   "role": "target",
+   "map": "v9",
+   "yx": [
+    72,
+    418
+   ],
+   "truth": "blank",
+   "transform": "block"
+  },
+  {
+   "name": "v9rev_b",
+   "role": "target",
+   "map": "v9rev",
+   "yx": [
+    72,
+    418
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "cut01",
+   "role": "target",
+   "map": "cut01",
+   "yx": [
+    0,
+    0
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "cut02",
+   "role": "target",
+   "map": "cut02",
+   "yx": [
+    0,
+    0
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "cut03",
+   "role": "target",
+   "map": "cut03",
+   "yx": [
+    0,
+    0
+   ],
+   "truth": "blank"
+  },
+  {
+   "name": "cut04",
+   "role": "target",
+   "map": "cut04",
+   "yx": [
+    0,
+    0
+   ],
+   "truth": "blank"
+  }
+ ]
+}

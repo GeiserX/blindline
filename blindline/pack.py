@@ -9,7 +9,8 @@ The spec (JSON) names the maps and the cards. Each card is one window of one map
 
 Set ``"gate": false`` on a green or red card to report it without letting it decide validity. A card may carry
 ``"truth": "text" | "blank" | "partial"`` (for evaluation only; the judge never sees it) and
-``"transform": "phase" | "block"`` (a shuffled control, see ``cards.py``).
+``"transform": "phase" | "block"`` (a shuffled control, see ``cards.py``). A map may carry its own ``"pixel_um"``, so one
+pack can mix scans of different voxel sizes: every card still shows the same size in millimetres.
 
 The pack folder gets one PNG per card and state under random names, and ``pack.json`` with the SHA-256 of every file.
 The key folder (which must be outside the pack folder) gets ``key.json``, which maps the random names back to the
@@ -80,7 +81,8 @@ def check_spec(spec: dict) -> None:
         raise ValueError("spec: 'levels_from' must name an unshuffled card of the pack")
 
 
-def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> dict:
+def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None, loaded: dict | None = None) -> dict:
+    """``loaded``: maps that the caller has already read, by name. They are used as they are and not read again."""
     check_spec(spec)
     pack_dir, key_dir = os.path.abspath(pack_dir), os.path.abspath(key_dir)
     if key_dir == pack_dir or key_dir.startswith(pack_dir + os.sep):
@@ -90,12 +92,15 @@ def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> d
             raise ValueError(f"{d} exists and is not empty")
     seed = int(spec.get("seed", seed if seed is not None else secrets.randbits(63)))
     rng = np.random.default_rng(seed)
-    wpx = C.window_px(float(spec.get("pixel_um", 8.64)), tuple(spec.get("window_mm", C.WINDOW_MM)))
-    maps = {k: load_map(v["path"], v.get("tifxyz")) for k, v in spec["maps"].items()}
+    mm = tuple(spec.get("window_mm", C.WINDOW_MM))
+    um = float(spec.get("pixel_um", C.PIXEL_UM))
+    wpx = C.window_px(um, mm)
+    maps = {k: (loaded or {}).get(k) or load_map(v["path"], v.get("tifxyz")) for k, v in spec["maps"].items()}
 
     raw = {}
     for c in spec["cards"]:
-        img, valid = C.cut(maps[c["map"]], int(c["yx"][0]), int(c["yx"][1]), wpx)
+        img, valid = C.cut(maps[c["map"]], int(c["yx"][0]), int(c["yx"][1]),
+                           C.window_px(float(spec["maps"][c["map"]].get("pixel_um", um)), mm))
         raw[c["name"]] = (img, valid)
     ref_img, ref_valid = raw[spec["levels_from"]]
     if ref_valid.mean() < C.KEEP_MIN:
@@ -110,7 +115,7 @@ def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> d
     for c in spec["cards"]:
         img, valid = raw[c["name"]]
         share = float(valid.mean())
-        if share < C.KEEP_MIN:
+        if share < float(c.get("min_share", C.KEEP_MIN)):   # min_share: for a surface known to be low, set on purpose
             if c["role"] != "target":
                 raise C.Void(f"gate card {c['name']} has mapped share {share:.3f} < {C.KEEP_MIN}")
             voids.append({"name": c["name"], "valid_share": round(share, 4)})

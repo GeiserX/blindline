@@ -27,6 +27,7 @@ OFF = ["shell_tool", "unified_exec", "view_image", "apps", "plugins", "browser_u
        "memories"]
 ALLOWED_ITEMS = {"agent_message", "reasoning"}
 TIMEOUT = 540  # below blindline's own limit, so that a stuck session is killed here and not left behind
+MAX_TIMEOUT = 570
 
 
 def command(codex, model, effort, image, prompt, folder, schema):
@@ -63,10 +64,16 @@ def read_events(stdout):
     return messages, other, errors, model, usage
 
 
+def readable(text):
+    """(text with every broken byte replaced, whether there was one). A broken byte can hide the type of an event."""
+    fixed = text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+    return fixed, fixed != text
+
+
 def run(cmd, timeout):
     """(exit code or None on a timeout, stdout, stderr). The whole process group dies with the call."""
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
-                         start_new_session=True)
+                         encoding="utf-8", errors="surrogateescape", start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
         return p.returncode, out, err
@@ -85,10 +92,12 @@ def main():
     a.add_argument("--effort", default="high")
     a.add_argument("--codex", default="codex",
                    help="the CLI command; may be a launcher prefix, for example 'env CODEX_HOME=/other codex'")
-    a.add_argument("--timeout", type=float, default=TIMEOUT, help="seconds for one card")
+    a.add_argument("--timeout", type=float, default=TIMEOUT, help=f"seconds for one card, at most {MAX_TIMEOUT}")
     a.add_argument("image")
     a.add_argument("prompt_file")
     o = a.parse_args()
+    if not 0 < o.timeout <= MAX_TIMEOUT:      # blindline gives up at 600 s and would leave the session running
+        a.error(f"--timeout must be above 0 and at most {MAX_TIMEOUT}")
     prompt = open(o.prompt_file).read().strip()
     with tempfile.TemporaryDirectory(prefix="blindline-codex-") as d:
         folder, schema = os.path.join(d, "empty"), os.path.join(d, "schema.json")
@@ -97,10 +106,14 @@ def main():
             json.dump(SCHEMA, f)
         code, out, err = run(command(o.codex, o.model, o.effort, os.path.abspath(o.image), prompt, folder, schema),
                              o.timeout)
-    messages, other, errors, model, usage = read_events(out)
+    clean, broken = readable(out)
+    messages, other, errors, model, usage = read_events(clean)
+    sys.stdout.reconfigure(errors="backslashreplace")   # a letter that the locale lacks must not lose the answer
     print("\n".join(messages))
-    if other or code != 0 or not messages:
-        sys.stderr.write("\n".join([err] + errors) + "\n")
+    if other or broken or code != 0 or not messages:
+        sys.stderr.write("\n".join([readable(err)[0]] + errors) + "\n")
+        if broken:
+            sys.stderr.write("the session holds bytes that are not text, so an event may be hidden; answer discarded\n" + clean + "\n")
         if other:
             sys.stderr.write(f"the session holds more than messages: {sorted(set(other))}; answer discarded\n")
         elif code is None:
