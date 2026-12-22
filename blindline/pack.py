@@ -114,7 +114,7 @@ def build(spec: dict, pack_dir: str, key_dir: str, seed: int | None = None) -> d
     for c in spec["cards"]:
         img, valid = raw[c["name"]]
         share = float(valid.mean())
-        if share < C.KEEP_MIN:
+        if share < float(c.get("min_share", C.KEEP_MIN)):   # min_share: for a surface known to be low, set on purpose
             if c["role"] != "target":
                 raise C.Void(f"gate card {c['name']} has mapped share {share:.3f} < {C.KEEP_MIN}")
             voids.append({"name": c["name"], "valid_share": round(share, 4)})

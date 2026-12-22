@@ -64,6 +64,9 @@ The controls do these jobs:
 | red: block shuffle (36 px blocks) | the judge answers from letter-sized marks without rows |
 | red: a blank window | the judge calls ordinary papyrus texture |
 
+A card with less than 30% of its area mapped is dropped as void, and `key.json` lists it under `void`. To judge a low
+strip on purpose, set `"min_share"` on that card.
+
 ## 4. Build, judge, score
 
 ```sh

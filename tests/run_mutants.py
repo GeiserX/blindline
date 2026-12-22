@@ -31,6 +31,8 @@ MUTANTS = [
      "if False:"),
     ("no gate check in spec", "blindline/pack.py", "raise ValueError(\"spec: a pack needs at least one gate green",
      "print(\"spec: a pack needs at least one gate green"),
+    ("min_share ignored", "blindline/pack.py", 'float(c.get("min_share", C.KEEP_MIN))', "C.KEEP_MIN"),
+    ("min_share for every card", "blindline/pack.py", 'float(c.get("min_share", C.KEEP_MIN))', "0.2"),
     ("void gate card kept", "blindline/pack.py", "raise C.Void(f\"gate card", "print(f\"gate card"),
     ("card name in file name", "blindline/pack.py", "cid = secrets.token_hex(6)\n        while", "cid = c[\"name\"]\n        while"),
     ("no rank match", "blindline/cards.py", "out[valid] = t[np.minimum(", "out[valid] = img[valid] + 0 * t[np.minimum("),

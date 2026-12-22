@@ -157,6 +157,18 @@ def test_spec_needs_gate_controls(example, tmp_path):
         P.build(s2, str(tmp_path / "p"), str(tmp_path / "k"))
 
 
+def test_min_share_keeps_a_low_surface_only_where_it_is_set(example, tmp_path):
+    s = json.loads(json.dumps(example[1]))
+    t = next(c for c in s["cards"] if c["role"] == "green")
+    np.save(tmp_path / "low.npy", np.load(s["maps"][t["map"]]["path"])[:480])
+    s["maps"]["low"] = {"path": str(tmp_path / "low.npy")}
+    s["cards"] = [c for c in s["cards"] if c["role"] != "target"] + [
+        {"name": n, "role": "target", "map": "low", "yx": [-600, 0], **k} for n, k in (("a", {}), ("b", {"min_share": 0.2}))]
+    r = P.build(s, str(tmp_path / "p"), str(tmp_path / "k"))
+    key = json.load(open(tmp_path / "k" / "key.json"))
+    assert [v["name"] for v in key["void"]] == ["a"] and r["void"] == 1 and "b" in [c["name"] for c in key["cards"]]
+
+
 def test_gate_card_without_surface_is_void(example, tmp_path):
     _, spec = example
     s2 = json.loads(json.dumps(spec))

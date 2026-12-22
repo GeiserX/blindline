@@ -62,6 +62,9 @@ def main(md, out, part):
     for w in ("032", "033", "034", "035", "036"):
         i = m(f"w{w}rev", f"w{w}_rev.npz")
         add(i, i, mid(i), "blank", "other face")
+    for c in cards:                        # the line-two surface is 5.6 mm high and fills 29% of a card; the rule judges it
+        if c["map"] in ("v6", "v6rev"):
+            c["min_share"] = 0.25
     used, dropped = 0, []
     for f in sorted(glob.glob(os.path.join(md, "cut*.json"))):
         n, r = os.path.basename(f)[:-5], json.load(open(f))
@@ -98,7 +101,6 @@ def main(md, out, part):
     print(part, len(spec["cards"]), "cards")
     if part == "main":
         json.dump(group, open(os.path.join(out, "0211.groups.json"), "w"), indent=1)
-        json.dump(dropped, open(os.path.join(out, "0211.dropped-cuts.json"), "w"), indent=1)
     print("cuts used", used, "dropped", dropped)
 
 
