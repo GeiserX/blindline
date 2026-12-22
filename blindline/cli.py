@@ -23,7 +23,7 @@ from .mapio import load_map
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="blindline", description="Blind vision-model check of ink-map windows, "
                                  "with known-line and shuffled controls in every pack.")
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="command", required=True)
 
     a = sub.add_parser("pack", help="build a blind pack and its key from a spec")
     a.add_argument("spec")
@@ -67,18 +67,18 @@ def main(argv=None) -> int:
     a.add_argument("pack")
 
     o = ap.parse_args(argv)
-    if o.cmd == "pack":
+    if o.command == "pack":
         r = P.build(json.load(open(o.spec)), o.pack, o.key)
         print(json.dumps(r))
-    elif o.cmd == "grid":
+    elif o.command == "grid":
         m = load_map(o.map, o.tifxyz)
         json.dump(P.grid_cards(m, o.id, C.window_px(o.pixel_um), o.prefix), sys.stdout, indent=1)
         print()
-    elif o.cmd == "from-scrollrank":
+    elif o.command == "from-scrollrank":
         json.dump(P.scrollrank_cards(o.windows, o.id, C.window_px(o.pixel_um), o.top, tuple(o.origin)), sys.stdout,
                   indent=1)
         print()
-    elif o.cmd == "judge":
+    elif o.command == "judge":
         b = J.make_backend(o.backend, o.model, o.cmd)
         st = J.run(o.pack, o.journal, b, o.k, o.workers, o.label, o.limit)
         print(json.dumps(st))
@@ -86,14 +86,16 @@ def main(argv=None) -> int:
             print(f"STOPPED: {st['stopped']}", file=sys.stderr)
             return 75
         return 0 if st["missing"] == 0 or o.limit else 3
-    elif o.cmd == "score":
+    elif o.command == "score":
         res = S.score(o.pack, o.key, o.journal, o.k)
         S.write_reports(res, o.out)
         print(f"{res['status']}: {res['answers']} answers, {res['missing']} missing -> {o.out}/report.md")
         return 0 if res["status"] == "VALID" else 4
-    elif o.cmd == "verify":
+    elif o.command == "verify":
         m = P.verify(o.pack)
         print(f"OK {m['n_cards']} cards, pack {m['pack_sha256'][:12]}")
+    else:
+        raise SystemExit(f"unknown command {o.command}")
     return 0
 
 

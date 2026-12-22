@@ -1,0 +1,14 @@
+== C T306
+{"line": true, "confidence": 0.8, "note": "A horizontal band around y≈130–175 holds a row of letter-height bright marks with letter-like gaps spanning roughly x=140–800, including rounded and angular shapes (rings, crossing strokes), with comparatively darker bands above and below."}
+{"model_used": ["claude-haiku-5-5", "claude-opus-5-5"]}
+== G T306
+{"line": true, "confidence": 0.92, "note": "A prominent, slightly tilted horizontal band across the middle contains a sequence of bright, letter-sized marks with distinct loops, crossing strokes, uprights, and angles, framed by darker bands above and below and accompanied by fainter aligned marks near the top."}
+
+{"model_used": ["gemini-4-neon-medium"]}
+== C K306
+{"line": false, "confidence": 0.7, "note": "Bright blobs are scattered across the left and middle with a grid-like crosshatch of fibre and mesh streaks; no straight band of letter-sized, letter-shaped marks with empty bands above and below is apparent."}
+{"model_used": ["claude-haiku-5-5", "claude-opus-5-5"]}
+== G K306
+{"line": false, "confidence": 0.92, "note": "Bright irregular blotches, speckles, and horizontal fibre streaks are scattered across the full height of the image with no coherent horizontal band of letter-like shapes or clear empty bands above and below."}
+
+{"model_used": ["gemini-4-neon-medium"]}

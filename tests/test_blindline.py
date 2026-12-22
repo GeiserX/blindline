@@ -342,3 +342,24 @@ def test_score_refuses_foreign_key(example, tmp_path):
 def test_bars():
     assert [S.hit_bar(k) for k in (1, 2, 3, 5)] == [1, 2, 3, 4]
     assert [S.quiet_max(k) for k in (1, 2, 3, 5)] == [0, 0, 1, 2]
+
+
+# ------------------------------------------------------------------ command line
+
+def test_cli_judge_and_score_run_end_to_end(example, tmp_path):
+    from blindline import cli
+    d, _ = example
+    jr = str(tmp_path / "votes.jsonl")
+    rc = cli.main(["judge", str(d / "pack"), "--backend", "command", "--cmd", toy_cmd(), "--k", "1",
+                   "--journal", jr, "--workers", "4"])
+    assert rc == 0 and len(S.votes(jr)) == 24
+    rc = cli.main(["score", str(d / "pack"), "--key", str(d / "key" / "key.json"), "--journal", jr, "--k", "1",
+                   "--out", str(tmp_path / "out")])
+    assert (tmp_path / "out" / "report.md").exists()
+
+
+def test_cli_grid_prints_cards(tmp_path, capsys):
+    from blindline import cli
+    np.save(tmp_path / "m.npy", np.zeros((2000, 6000), np.float32))
+    assert cli.main(["grid", str(tmp_path / "m.npy"), "--id", "m"]) == 0
+    assert len(json.loads(capsys.readouterr().out)) >= 1

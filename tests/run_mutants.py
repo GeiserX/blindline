@@ -45,6 +45,7 @@ MUTANTS = [
     ("no answer counted as no", "blindline/judge.py", "if isinstance(obj, dict) and isinstance(obj.get(\"line\"), bool):",
      "if isinstance(obj, dict):"),
     ("rerun repeats answered jobs", "blindline/judge.py", "todo = [j for j in jobs if j not in done]", "todo = list(jobs)"),
+    ("cli judge branch dead", "blindline/cli.py", 'elif o.command == "judge":', 'elif o.command == "judge-x":'),
     ("missing key not a stop", "blindline/judge.py", 'raise Stop(f"set {var} in the environment")',
      'return "none"'),
 ]
