@@ -20,6 +20,7 @@ import numpy as np
 
 CARD = (288, 936)                    # card height, width in px
 WINDOW_MM = (14.93, 48.52)           # window height, width in mm (1728 x 5616 px at 8.64 um)
+PIXEL_UM = 8.64                      # map pixel size when a spec names none
 KEEP_MIN = 0.30                      # a card needs this share of mapped pixels
 BLOCK = 36                           # block shuffle: block side in card px
 
