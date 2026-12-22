@@ -156,7 +156,8 @@ class Command(Backend):
             pf = os.path.join(d, "prompt.txt")
             with open(pf, "w") as f:
                 f.write(prompt)
-            argv = [a.format(image=png_path, prompt_file=pf, prompt=prompt) for a in shlex.split(self.cmd)]
+            img = os.path.abspath(png_path)
+            argv = [a.format(image=img, prompt_file=pf, prompt=prompt) for a in shlex.split(self.cmd)]
             try:
                 p = subprocess.run(argv, capture_output=True, text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL,
                                    cwd=d)

@@ -363,3 +363,11 @@ def test_cli_grid_prints_cards(tmp_path, capsys):
     np.save(tmp_path / "m.npy", np.zeros((2000, 6000), np.float32))
     assert cli.main(["grid", str(tmp_path / "m.npy"), "--id", "m"]) == 0
     assert len(json.loads(capsys.readouterr().out)) >= 1
+
+
+def test_command_backend_with_relative_pack_path(example, tmp_path, monkeypatch):
+    d, _ = example
+    monkeypatch.chdir(d)
+    jr = str(tmp_path / "v.jsonl")
+    st = J.run("pack", jr, J.make_backend("command", None, toy_cmd()), k=1, workers=2, log=lambda *a: None)
+    assert st["failed"] == 0 and st["missing"] == 0
