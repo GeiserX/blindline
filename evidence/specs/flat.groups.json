@@ -1,0 +1,452 @@
+{
+ "1667_w018_read": {
+  "kind": "text",
+  "scroll": "PHerc1667",
+  "surface": "w018_20240304144031"
+ },
+ "1667_w018_other": {
+  "kind": "text other face",
+  "scroll": "PHerc1667",
+  "surface": "w018_20240304144031"
+ },
+ "1667_w031_read": {
+  "kind": "text",
+  "scroll": "PHerc1667",
+  "surface": "w031_20251223230000"
+ },
+ "1667_w031_other": {
+  "kind": "text other face",
+  "scroll": "PHerc1667",
+  "surface": "w031_20251223230000"
+ },
+ "1667_w013_read": {
+  "kind": "text",
+  "scroll": "PHerc1667",
+  "surface": "w013_20240304141531"
+ },
+ "1667_w013_other": {
+  "kind": "text other face",
+  "scroll": "PHerc1667",
+  "surface": "w013_20240304141531"
+ },
+ "title_read": {
+  "kind": "text",
+  "scroll": "PHerc0139",
+  "surface": "title_20260422000000"
+ },
+ "title_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0139",
+  "surface": "title_20260422000000"
+ },
+ "0139_w044_read": {
+  "kind": "text",
+  "scroll": "PHerc0139",
+  "surface": "w044_20260115000000"
+ },
+ "0139_w044_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0139",
+  "surface": "w044_20260115000000"
+ },
+ "0139_w040_read": {
+  "kind": "text",
+  "scroll": "PHerc0139",
+  "surface": "w040_20250831000000"
+ },
+ "0139_w040_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0139",
+  "surface": "w040_20250831000000"
+ },
+ "0211_prize_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "prize"
+ },
+ "0211_prize_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0211",
+  "surface": "prize"
+ },
+ "0211_w034_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "w034"
+ },
+ "0211_w034_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0211",
+  "surface": "w034"
+ },
+ "0211_w032_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "w032"
+ },
+ "0211_w032_other": {
+  "kind": "text other face",
+  "scroll": "PHerc0211",
+  "surface": "w032"
+ },
+ "0211_01": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w051"
+ },
+ "0211_02": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w075"
+ },
+ "0211_03": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w089"
+ },
+ "0211_04": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w082"
+ },
+ "0211_05": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w067"
+ },
+ "0211_06": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w077"
+ },
+ "0211_07": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w069"
+ },
+ "0211_08": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w086"
+ },
+ "0211_09": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w085"
+ },
+ "0211_10": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w084"
+ },
+ "0211_11": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w061"
+ },
+ "0211_12": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w088"
+ },
+ "0211_13": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w048"
+ },
+ "0211_14": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w055"
+ },
+ "0211_15": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w066"
+ },
+ "0211_16": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w064"
+ },
+ "0211_17": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w090"
+ },
+ "0211_18": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w080"
+ },
+ "0211_19": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w093"
+ },
+ "0211_20": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w059"
+ },
+ "0211_21": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w094"
+ },
+ "0211_22": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w057"
+ },
+ "0211_23": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w078"
+ },
+ "0211_24": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w063"
+ },
+ "1667_01": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w013_20240304141531"
+ },
+ "1667_02": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w034_20260115160000"
+ },
+ "1667_03": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w028_20251208130119"
+ },
+ "1667_04": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w023_20240304161941"
+ },
+ "1667_05": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w033_20260110010000"
+ },
+ "1667_06": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w012_20251206103305"
+ },
+ "1667_07": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w031_20251223230000"
+ },
+ "1667_08": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w018_20240304144031"
+ },
+ "1667_09": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w035_20260116230000"
+ },
+ "1667_10": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w032_20260105050000"
+ },
+ "1667_11": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w036_20260119120000"
+ },
+ "1667_12": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w030_20251220020000"
+ },
+ "1667_13": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w029_20251212185248"
+ },
+ "1667_14": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w013_20240304141531"
+ },
+ "1667_15": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w034_20260115160000"
+ },
+ "1667_16": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w028_20251208130119"
+ },
+ "1667_17": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w023_20240304161941"
+ },
+ "1667_18": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w012_20251206103305"
+ },
+ "1667_19": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w031_20251223230000"
+ },
+ "1667_20": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w018_20240304144031"
+ },
+ "1667_21": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w032_20260105050000"
+ },
+ "1667_22": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w030_20251220020000"
+ },
+ "1667_23": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w029_20251212185248"
+ },
+ "1667_24": {
+  "kind": "blank",
+  "scroll": "PHerc1667",
+  "surface": "w013_20240304141531"
+ },
+ "0139_01": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w041_20260108000000"
+ },
+ "0139_02": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w030_20250108000005"
+ },
+ "0139_03": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w034_20260303000000"
+ },
+ "0139_04": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w054_20260206000002"
+ },
+ "0139_05": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w026_20250108000001"
+ },
+ "0139_06": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w053_20260220000000"
+ },
+ "0139_07": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w050_20260302000001"
+ },
+ "0139_08": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w038_20260306000000"
+ },
+ "0139_09": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w036_20260316000000"
+ },
+ "0139_10": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w023_20260311000000"
+ },
+ "0139_11": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w049_20260318000000"
+ },
+ "0139_12": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w056_20260115000001"
+ },
+ "0139_13": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w044_20260115000000"
+ },
+ "0139_14": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w025_20250108000000"
+ },
+ "0139_15": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w037_20260310000000"
+ },
+ "0139_16": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w040_20250831000000"
+ },
+ "0139_17": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w039_20260302000000"
+ },
+ "0139_18": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w055_20251226000000"
+ },
+ "0139_19": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w057_20260127000000"
+ },
+ "0139_20": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w032_20260203000000"
+ },
+ "0139_21": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w033_20260219000000"
+ },
+ "0139_22": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w059_20250223000000"
+ },
+ "0139_23": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w035_20260317000000"
+ },
+ "0139_24": {
+  "kind": "blank",
+  "scroll": "PHerc0139",
+  "surface": "w024_20260215000000"
+ }
+}

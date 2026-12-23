@@ -80,3 +80,21 @@
   - `score.py` could pass a judge on one part alone, or after a first part that missed known text. It now refuses both.
   - `scan` checked a Zarr map by its path only, and counted a card without enough surface as judged. Both are fixed.
   - The Codex adapter now discards a session that holds a broken byte, because the byte can hide a tool call.
+- **2026-12-22, correction of a licence.** [RULE-0211.md](RULE-0211.md) says that the fitted windings w047 to w094 are MIT. That is wrong: in
+  `armando-gaona/pherc0211-first-letters-free-compute` only the code is MIT, and the meshes are CC BY 4.0, by Armando Gaona de Stefani.
+  The rule is frozen, so we correct it here and in the README. No vote, card or score changes.
+- **2026-12-22, after the scores of the flat-blank test: faults found in a review.** No vote, card, bar or verdict changed.
+  - `draw.py` held only one window of each old PHerc0211 surface, not the whole surface. We fixed it and drew again: the 72 cards are the same. The
+    largest overlap of a card with any old surface is 0.07%, and the rule allows 5%.
+  - `score.py` grouped cards by surface only over all 72. The rule asks for this on each scroll too, and it now prints those rows.
+  - `make_maps.py`, `control.py` and `snap_windings.py` need `render.py` from `pherc0211/`. We had run them with a copy beside them. They now find it.
+  - A failed listing of the open data could pass as an empty one. It now stops the run.
+- **2026-12-23, flat-blank test: faults found in a second review.** No vote, card, bar or verdict changed.
+  - The scripts took a denied data chunk (HTTP 403) for an empty one. They now try again and then stop. The bucket answers 404 for a chunk that is not stored.
+    We looked again at every hole in the maps of the main pack, except the two of the prize surface. No hole lies over stored data, so we found no lost chunk.
+    On PHerc0211 a chunk lost at only some depths would not leave a hole. We did not repeat this check for the maps of the older PHerc0211 test.
+  - `make_maps.py` kept any map that was already in its folder. Each map now records its model, weights, surface, window, face and source, and a map with
+    another record or none stops the run. In the published run one map was already there. We made that map again, and the two are identical.
+  - The check of the winding direction on PHerc0211 was not in the repository. `side.py` now does it, `side.json` has the result, and `make_maps.py` reads it.
+    Our script gives 92% or more on each winding. The frozen rule says 93%, from another tool. The direction is the same on all of them.
+  - Nothing in the repository showed that a key names the right window for each card. `check_key.py` now does, and `check_hashes.py` pins both keys.

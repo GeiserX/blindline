@@ -1,0 +1,137 @@
+{
+ "0211_prize_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "prize"
+ },
+ "0211_w034_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "w034"
+ },
+ "0211_w032_read": {
+  "kind": "text",
+  "scroll": "PHerc0211",
+  "surface": "w032"
+ },
+ "0211_01": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w051"
+ },
+ "0211_02": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w075"
+ },
+ "0211_03": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w089"
+ },
+ "0211_04": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w082"
+ },
+ "0211_05": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w067"
+ },
+ "0211_06": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w077"
+ },
+ "0211_07": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w069"
+ },
+ "0211_08": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w086"
+ },
+ "0211_09": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w085"
+ },
+ "0211_10": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w084"
+ },
+ "0211_11": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w061"
+ },
+ "0211_12": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w088"
+ },
+ "0211_13": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w048"
+ },
+ "0211_14": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w055"
+ },
+ "0211_15": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w066"
+ },
+ "0211_16": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w064"
+ },
+ "0211_17": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w090"
+ },
+ "0211_18": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w080"
+ },
+ "0211_19": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w093"
+ },
+ "0211_20": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w059"
+ },
+ "0211_21": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w094"
+ },
+ "0211_22": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w057"
+ },
+ "0211_23": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w078"
+ },
+ "0211_24": {
+  "kind": "blank",
+  "scroll": "PHerc0211",
+  "surface": "w063"
+ }
+}
