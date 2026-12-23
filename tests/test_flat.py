@@ -3,10 +3,13 @@ import numpy as np
 import pytest
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evidence", "flat"))
+import check_key as K     # noqa: E402
 import draw as D          # noqa: E402
 import make_maps as M     # noqa: E402
 import make_specs as MS   # noqa: E402
 import score as S         # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def sheet(z, H=300, W=300, um=9.6, step=20, hole=None):
@@ -188,3 +191,88 @@ def test_surfaces_as_groups_per_scroll(capsys):
     assert f"| {S.UNSEEN}, surfaces as groups | 12 | 0 |" in out
     assert f"| all, surfaces as groups | {12 * len(SC)} | 1 |" in out
     assert "| 0 | 0 | 0 | 0 |" not in run(capsys, scrolls=(S.UNSEEN,), bars=False)[1]
+
+
+def fetcher(rel, name, codes):
+    """the chunk reader of a script that needs the model to import, with a fake bucket that answers with these status codes"""
+    import ast
+    import threading
+    import types
+    tree = ast.parse(open(os.path.join(ROOT, rel)).read())
+    f = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name)
+    codes = iter(codes)
+
+    class Error(Exception):
+        pass
+
+    class Reply:
+        def __init__(self, code):
+            self.status_code, self.content = code, b"\x07"
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise Error(self.status_code)
+    session = types.SimpleNamespace(get=lambda *a, **k: Reply(next(codes)))
+    ns = dict(requests=types.SimpleNamespace(Session=lambda: session, RequestException=Error), time=types.SimpleNamespace(sleep=lambda s: None),
+              _t=threading.local(), B="", np=np)
+    exec(compile(ast.Module([f], []), rel, "exec"), ns)
+    vol = types.SimpleNamespace(url="", sep=".", codec=None, c=[1, 1, 1])
+    return (lambda: ns[name]("k")) if name == "get" else (lambda: ns[name](vol, (0, 0, 0)).tobytes())
+
+
+@pytest.mark.parametrize("rel,name", [("evidence/flat/ink.py", "get"), ("evidence/pherc0211/render.py", "fetch")])
+def test_a_denied_chunk_is_not_an_empty_one(rel, name):
+    assert fetcher(rel, name, [403, 200])() == b"\x07"          # tried again
+    with pytest.raises(RuntimeError):
+        fetcher(rel, name, [403] * 20)()                         # and never taken as empty
+    try:
+        empty = fetcher(rel, name, [404])()
+    except AttributeError:                                       # fetch gives None, which has no bytes
+        empty = None
+    assert empty is None
+
+
+def test_a_map_of_another_run_is_refused(tmp_path):
+    job = ("a", "PHerc1667__w001", (1, 2), "other face")
+    vol = {"PHerc1667__w001": {"volume": "v"}}
+    want = M.made(job, vol, "rot", "w")
+    p = str(tmp_path / "a.npz")
+    assert not M.is_done(p, want)
+    np.savez(p, map=np.zeros((2, 2)), made=want)
+    assert M.is_done(p, want)
+    others = [M.made(job, vol, "studio", "w"), M.made(job, vol, "rot", "x"), M.made(job, {job[1]: {"volume": "u"}}, "rot", "w"),
+              M.made(job[:2] + ((1, 3),) + job[3:], vol, "rot", "w"), M.made(job[:3] + ("reading face",), vol, "rot", "w")]
+    for o in others:
+        with pytest.raises(SystemExit):
+            M.is_done(p, o)
+    np.savez(p, map=np.zeros((2, 2)))
+    with pytest.raises(SystemExit):
+        M.is_done(p, want)
+
+
+def test_every_winding_faces_the_way_of_w034():
+    cards, text, _ = pushed()
+    side = json.load(open(os.path.join(ROOT, "evidence", "flat", "side.json")))
+    J = M.jobs(cards, text, "rot")
+    M.check_side(J, side)
+    assert set(side["PHerc0211"]) >= {f"w{i:03d}" for i in range(47, 95)} and min(min(v.values()) for v in side.values()) > .9
+    used = next(s for _, s, _, _ in J if s.startswith("PHerc0211__w")).split("__")[1]
+    side["PHerc0211"][used] = 0.05
+    with pytest.raises(SystemExit):
+        M.check_side(J, side)
+
+
+def test_a_key_that_names_another_window_is_seen(tmp_path):
+    from blindline import pack as P
+    rng = np.random.default_rng(0)
+    np.savez(tmp_path / "m.npz", map=rng.random((1800, 5600)))
+    spec = dict(seed=5, levels_from="g", maps={"m": {"path": str(tmp_path / "m.npz")}},
+                cards=[dict(name=n, map="m", yx=[y, 0], role=r) for n, y, r in (("g", 0, "green"), ("r", 20, "red"), ("a", 40, "target"), ("b", 60, "target"))])
+    read = lambda d: (json.load(open(tmp_path / d / "k" / "key.json")), json.load(open(tmp_path / d / "p" / "pack.json"))["files"])
+    for d in ("one", "two"):
+        P.build(spec, str(tmp_path / d / "p"), str(tmp_path / d / "k"))
+    (key, files), (key2, files2) = read("one"), read("two")
+    assert K.differences(key, files, key2, files2) == []
+    a, b = (next(c for c in key["cards"] if c["name"] == n) for n in "ab")
+    a["id"], b["id"] = b["id"], a["id"]
+    assert K.differences(key, files, key2, files2) == ["a", "b"]

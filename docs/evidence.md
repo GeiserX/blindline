@@ -115,7 +115,9 @@ In the figure, "truth blank" means "other face, no text known".
 | Second row, no bar: the 24 PHerc0211 windows on Studio maps | 0 of 24 (0% to 14.2%) | 1 | 0 of 24 (0% to 14.2%) | 0 |
 | The 9 older flat cards, never added | 1 of 9 | 0 | 0 of 9 | 0 |
 
-The brackets hold exact 95% intervals. PHerc0211 and PHerc0139 have one card per surface, so grouping changes nothing there.
+The brackets hold exact 95% intervals. They assume that the cards are independent. The cards are not fully independent: 24 cards of PHerc1667 come from
+13 surfaces, and neighbouring windings lie close together. So the real uncertainty can be larger. The rows with surfaces as groups show how much the counts
+change, but they do not make the intervals per card exact. PHerc0211 and PHerc0139 have one card per surface, so grouping changes nothing there.
 
 - **Both judges pass both bars:** at most 3 of 72, and at most 1 of 24 on PHerc0211. Every gate held. Both judges called 3 of 3 known-text windows on each
   scroll, and 3 of 3 again on the Studio maps, so all blanks count.
@@ -125,6 +127,10 @@ The brackets hold exact 95% intervals. PHerc0211 and PHerc0139 have one card per
 - **The one call.** `1667_13` lies on w029 of PHerc1667. Claude said yes in 12 of 12 answers, and Gemini in 0 of 12. The map shows blobs in two rough bands. In the
   direction check, the other face of w029 agreed with the labels of the reading face more than on any other surface (AUC 0.626). So ink from the reading face can show through here. The labels
   cover only 5% of this card, so we cannot confirm it.
+- **Direction of the windings.** [side.json](../evidence/flat/side.json) has the share of each surface whose normals point away from the scroll centre. It is 92% or
+  more on all 48 windings of PHerc0211 and 98% on w034. The rule says 93%, because that number came from another tool, which uses another line for the scroll axis.
+- **Does each key name the right window?** The seed and the hash of every card image were public before the votes. We rebuilt both packs from them. All 94 and
+  all 31 cards show the window that the key names ([check_key.py](../evidence/flat/check_key.py)). To repeat this you need the maps, which we do not publish.
 - **The undecided cards.** On PHerc0211, Claude left `0211_19` undecided on the Argus map (2 yes of 12) and `0211_01` on the Studio map (2 of 12).
 - **Known text was the easy half.** We chose five of the nine windows for their high share of ink labels. The ink model trained on
   two of the three scrolls.
@@ -270,6 +276,6 @@ python evidence/pherc0211/score.py C                 # the PHerc0211 test; G for
 python evidence/flat/score.py evidence/keys/flat.key.json evidence/specs/flat.groups.json evidence/votes/flat-C.jsonl
 ```
 
-The recount needs only the votes and the key. The card files are derived scroll images (CC BY-NC 4.0) and are not in
+The recount needs the votes and the key, and the flat test also needs its groups file. All of them are in the repository. The card files are derived scroll images (CC BY-NC 4.0) and are not in
 the repository. Rebuilding them needs the maps, which are not bundled either. A rebuilt pack would also get new
 random card names.

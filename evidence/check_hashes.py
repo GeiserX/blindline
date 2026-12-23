@@ -43,6 +43,9 @@ FROZEN_FILES = {
     "evidence/votes/flat-G.jsonl": "0c982cd4f406ccd99293440dcfa9a02c1e10b10a543472cae345da49db5b575f",
     "evidence/votes/flat-second-C.jsonl": "db022ebf720239952ce71d18048f3a2e810087b1d7bb8dc06c2e85d72d2193bd",
     "evidence/votes/flat-second-G.jsonl": "d687f897bc57227e5646728b3eda43b77416a2d3a32058cf5b373cb21a6afc5b",
+    # the keys, as published after the votes. evidence/flat/check_key.py ties them to the pack hashes from before the votes
+    "evidence/keys/flat.key.json": "3d95a3dc11885ef8b5dd07d9ab957ced5dc616305ac265023e62ed1053a83da4",
+    "evidence/keys/flat-second.key.json": "474a821ca3f7e47684d64580071906574541d2fd0d8cdf7318f83ff767a36d38",
     "evidence/specs/0211-pilot.spec.json": "70040f037b60aef373f65934e7377125d6fefef2db08975f038e366f5f88ca3c",
     "evidence/specs/0211-main.spec.json": "eeb87b75642537a4508abf771bc691b3e0e6b4649d16d53b7e98c6e7bf7ce9fd",
     "evidence/specs/search.truth.json": "e8094ada8538f5cea6e9ae1290d58c491a9dfa19d83f49b4f7adc080bcddc7fc",

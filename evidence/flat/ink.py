@@ -23,7 +23,7 @@ def get(k):
     for a in range(7):
         try:
             r = _t.s.get(B+k, timeout=60)
-            if r.status_code in (403, 404): return None
+            if r.status_code == 404: return None      # an empty chunk is not stored. Any other error stops the run
             r.raise_for_status(); return r.content
         except requests.RequestException: time.sleep(1+a)
     raise RuntimeError("fetch "+k)

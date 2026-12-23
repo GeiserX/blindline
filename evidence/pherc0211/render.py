@@ -21,7 +21,7 @@ class Vol:
         for a in range(6):
             try:
                 r=_t.s.get(f"{s.url}/{s.sep.join(map(str,k))}",timeout=60)
-                if r.status_code in(403,404): return None
+                if r.status_code==404: return None      # an empty chunk is not stored. Any other error stops the run
                 r.raise_for_status(); b=r.content
                 if s.codec: b=s.codec.decode(b)
                 return np.frombuffer(b,np.uint8).reshape(s.c)

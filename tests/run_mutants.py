@@ -155,6 +155,12 @@ MUTANTS = [
     ('flat draw: only one window of an old surface held', 'evidence/flat/draw.py', 'else [[None, None]]):', 'else [[0, 0]]):'),
     ('flat score: cards counted as surfaces', 'evidence/flat/score.py', 'surf.setdefault((group[n]["scroll"], group[n]["surface"]), [])', 'surf.setdefault(n, [])'),
     ('flat maps: unread face allowed', 'evidence/flat/make_maps.py', 'and face != "other face":', 'and False:'),
+    ('flat ink: denied chunk taken as empty', 'evidence/flat/ink.py', 'if r.status_code == 404', 'if r.status_code in (403, 404)'),
+    ('0211 render: denied chunk taken as empty', 'evidence/pherc0211/render.py', 'if r.status_code==404', 'if r.status_code in(403,404)'),
+    ('flat maps: map of another run kept', 'evidence/flat/make_maps.py', 'str(z["made"]) != want', 'False'),
+    ('flat maps: map without a record kept', 'evidence/flat/make_maps.py', '"made" not in z or str(z["made"]) != want', '"made" in z and str(z["made"]) != want'),
+    ('flat maps: winding of the wrong side', 'evidence/flat/make_maps.py', '(side["PHerc0211"][w] > .5) !=', 'False and (side["PHerc0211"][w] > .5) !='),
+    ('flat key: wrong window not seen', 'evidence/flat/check_key.py', '!= files2[', '== 1 and files2['),
     ('flat specs: other margin', 'evidence/flat/make_specs.py', 'MARGIN = 128 ', 'MARGIN = 120 '),
     ('flat specs: text as blank', 'evidence/flat/make_specs.py', '"truth": "text" if kind == "text" else "blank"', '"truth": "blank"'),
 ]
