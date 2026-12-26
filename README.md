@@ -142,6 +142,15 @@ We ran the other public scorers on the 31 windows of our first check, each at it
 - `bandscreen` is the closest tool, and we did not run it. Its author reports the award tiles found on two scrolls. Its blanks are maps 15 voxels off the surface. On PHerc0211 we measured a median of 8 to 10 voxels to the next winding, so we used [other blanks](docs/comparison.md#two-kinds-of-blank).
 - The others are faster, cheaper and can rank. line_find put a text window first on all three scrolls. `scan` uses them.
 
+## Useful tools & discounts
+
+- **[Vast.ai](https://cloud.vast.ai/?ref_id=452772)** — on-demand GPUs by the hour for running vision-model evaluation batches over scroll ink-map windows.
+- **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — **up to 20% off** your first 12+ month plan (new customers), a Linux VPS for running batch scripts and storing evaluation packs.
+- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.
+
+<sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep this project maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
+
 ## Data, credits and licence
 
 The repository bundles no scroll data, map or weight. The figures in `docs/img` derive from Vesuvius Challenge open
