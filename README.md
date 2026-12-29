@@ -39,6 +39,7 @@ blindline scan map.tif --other-face map_reversed.tif --known known.json --pixel-
 - `--other-face` is the same surface, mapped with the depth order reversed.
 - `known.json` names your known-line maps with at least one green card, in the spec format of [docs/walkthrough.md](docs/walkthrough.md). Its maps can have another pixel size. The scan adds shuffled copies of its own best window.
 - The page `scan1/scan.html` lists every judged window and every control. It also says how many ranked windows fell below the cut. **Those were not judged, so they are not blank.** To judge more, raise `--top` and give a new `--out` folder.
+- **A card can show less than the ranked window.** A card is 14.93 mm high. When both faces are at least 20 mm on their short side, ScrollRank scores 20 mm squares, so a judged ScrollRank window loses about 2.5 mm at its top and bottom. On smaller maps the squares are 10 mm and fit in the card. At either size, a window marked `covered` can lose up to half of its height. A quiet card says nothing about the part that it does not show.
 - The same command again resumes a stopped scan. `--prepare-only` asks no model.
 - `--line-find CLONE` also ranks with line_find, from your clone of [pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters). It needs `torch` and `opencv-python`. Its code is MIT, but its glyph weights are CC BY-NC 4.0, so blindline does not ship them.
 
